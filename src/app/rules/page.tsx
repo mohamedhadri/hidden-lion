@@ -1,144 +1,111 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { motion } from 'framer-motion';
-import { useState } from 'react';
+import { Arabesque } from '@/components/art/Icons';
 
 const sections = [
   {
-    title: 'نظرة عامة',
-    content: `لعبة "الأسد الخفي" هي لعبة ورق سياسية لـ 5-10 لاعبين. اللاعبون مقسمون سراً إلى فريقين: فريق الثورة (الأغلبية) وفريق نظام الأسد (الأقلية). أحد لاعبي النظام هو "الأسد الخفي" الذي تبقى هويته مجهولة حتى لحلفائه.`,
+    title: 'السياق',
+    body: 'بعد انهيار نظام عائلة الأسد في ٢٠٢٤، وفي قاعة سرية مغلقة في دمشق، تتجمع نخبة من قادة الثورة والمعارضة لوضع حجر الأساس لسوريا الحرة. لكنّ الأسد الخفي يتربّص، متخفيًا تحت قناع زائف.',
   },
   {
-    title: 'الفرق والأدوار',
-    content: `فريق الثورة: معارضون للأسد — لا يعرفون من هم حلفاؤهم بالتأكيد.
-
-فريق النظام: موالون للأسد — يعرفون بعضهم (ما عدا الأسد الخفي).
-
-الأسد الخفي: يلعب لصالح النظام لكنه مختبئ — حتى الموالون لا يعرفون من هو بالضبط.`,
+    title: 'الفِرق',
+    body: 'فريق الثورة (الأغلبية): الأكبر عددًا، لا يعرفون بعضهم البعض. يفوزون بإقرار ٥ مطالب شعبية أو باعتقال الأسد الخفي.\n\nفريق نظام الأسد (الأقلية): يعرفون بعضهم، يقودهم الأسد الخفي المتخفي. يفوزون بإقرار ٦ إجراءات قمعية، أو بنجاح الأسد في الوصول لمنصب رئيس المجلس الوطني بعد إقرار ٣ إجراءات أو أكثر.',
   },
   {
-    title: 'شروط الفوز',
-    content: `فريق الثورة يفوز بـ:
-• إقرار 5 مطالب شعبية (بطاقات خضراء)
-• أو اعتقال الأسد الخفي
-
-فريق النظام يفوز بـ:
-• فرض 6 إجراءات قمعية (بطاقات حمراء)
-• أو وصول الأسد الخفي لمنصب رئيس المجلس الوطني (بعد إقرار 3 إجراءات قمعية)`,
+    title: 'الجولة — ثلاث مراحل',
+    body: '١. الانتخابات: يرشّح الرئيس المؤقت رئيسًا للمجلس، ثم يصوّت جميع اللاعبين (موافق/غير موافق) على الحكومة.\n\n٢. الجلسة التشريعية: يسحب الرئيس ٣ بطاقات، يستبعد واحدة، ويمرّر الباقي لرئيس المجلس الذي يُقرّ واحدة منها قانونًا.\n\n٣. الإجراء التنفيذي: إذا أقُرّ إجراء قمعي يمنح صلاحية، ينفّذها الرئيس قبل بدء الجولة التالية.',
   },
   {
-    title: 'مراحل الجولة',
-    content: `كل جولة تتكون من 3 مراحل:
-
-1. مرحلة الانتخابات: الرئيس يرشح رئيساً للمجلس، ثم يصوت الجميع (موافق/غير موافق). إذا فشلت 3 انتخابات متتالية تحدث "فوضى" ويتم إقرار أول بطاقة من كومة السحب تلقائياً.
-
-2. الجلسة التشريعية: الرئيس يسحب 3 بطاقات ويرمي واحدة، ثم يمرر الباقي لرئيس المجلس الذي يرمي واحدة ويقر الأخيرة.
-
-3. الإجراء التنفيذي: إذا تم إقرار إجراء قمعي، يحصل الرئيس على صلاحية خاصة (تحقق من الولاء، انتخابات طارئة، اطلاع على الأجندة، أو الاعتقال).`,
+    title: 'الصلاحيات الرئاسية',
+    body: 'التحقق من الولاء: يرى الرئيس انتماء لاعب حزبيًا (سرًا).\nالاطلاع على الأجندة: يرى الرئيس البطاقات الثلاث التالية في كومة السحب.\nانتخابات طارئة: يختار الرئيس من يكون الرئيس التالي.\nالاعتقال: يخرج الرئيس لاعبًا من اللعبة — إن كان الأسد الخفي، فاز الثوار.',
   },
   {
-    title: 'الصلاحيات التنفيذية',
-    content: `• التحقق من الولاء: الرئيس يطلع سراً على بطاقة انتماء لاعب آخر (ويمكنه الكذب حول ما رآه).
-
-• انتخابات طارئة: الرئيس يختار أي لاعب ليكون الرئيس القادم.
-
-• الاطلاع على الأجندة: الرئيس يطلع سراً على أعلى 3 بطاقات في كومة السحب.
-
-• الاعتقال: الرئيس يعتقل لاعباً. إذا كان الأسد الخفي تفوز الثورة فوراً! وإلا يخرج اللاعب بصمت.
-
-• حق النقض: بعد الإجراء القمعي الخامس، يمكن لرئيس المجلس رفض كلا المشروعين (بموافقة الرئيس).`,
+    title: 'مؤشّر الفوضى',
+    body: 'إذا رفض اللاعبون ٣ حكومات متتالية، تسود الفوضى. يُكشف عن أول مشروع قانون من كومة السحب ويُقرَّر فورًا، ثم يعود المؤشّر إلى الصفر.',
   },
   {
-    title: 'نصائح استراتيجية',
-    content: `• على الجميع ادعاء أنهم من الثوار — الثوار هم الأغلبية ويمكنهم عزل أي شخص.
-
-• إذا كنت الأسد الخفي: تصرف كأكثر أعضاء الثوار حماساً وادعم المطالب الشعبية لكسب الثقة.
-
-• أبطئوا اللعب — فريق الثورة يستفيد من النقاش الهادئ، بينما فريق النظام يستفيد من تسريع التصويت.
-
-• الكذب مسموح في كل جوانب اللعبة المتعلقة بالمعلومات المخفية!`,
+    title: 'حق النقض (فيتو)',
+    body: 'بعد إقرار ٥ إجراءات قمعية، يستطيع رئيس المجلس اقتراح رفض كلا المشروعين. إن وافق الرئيس، تفشل الحكومة ويتقدم مؤشّر الفوضى. إن رفض، يجب على رئيس المجلس إقرار أحدهما.',
   },
+  {
+    title: 'آداب اللعبة',
+    body: 'الكذب مسموح ومُشجَّع. اللاعبون المُعتقَلون يصمتون نهائيًا. لا يجوز عرض البطاقات المخفيّة لإثبات البراءة — الثقة تُبنى بالكلام والأفعال فقط.',
+  },
+];
+
+const distributionRows: Array<[number, number, number, number]> = [
+  [5, 3, 1, 1],
+  [6, 4, 1, 1],
+  [7, 4, 2, 1],
+  [8, 5, 2, 1],
+  [9, 5, 3, 1],
+  [10, 6, 3, 1],
 ];
 
 export default function RulesPage() {
   const router = useRouter();
-  const [openSection, setOpenSection] = useState<number | null>(0);
 
   return (
-    <main className="flex-1 flex flex-col p-6 pb-12 max-w-2xl mx-auto w-full">
-      <button
-        onClick={() => router.push('/')}
-        className="mb-6 text-text-light/40 hover:text-text-light transition-colors cursor-pointer self-end"
-      >
-        ← رجوع
+    <main style={{ maxWidth: 820, margin: '0 auto', padding: '48px 24px', width: '100%' }}>
+      <button className="btn btn-ghost btn-sm" onClick={() => router.push('/')} style={{ marginBottom: 20 }}>
+        → عودة
       </button>
 
-      <h1 className="text-3xl font-bold text-center mb-8">قواعد اللعبة</h1>
-
-      <div className="space-y-3">
-        {sections.map((section, i) => (
-          <motion.div
-            key={i}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.1 }}
-            className="rounded-xl bg-white/5 border border-white/10 overflow-hidden"
-          >
-            <button
-              onClick={() => setOpenSection(openSection === i ? null : i)}
-              className="w-full py-3 px-4 hover:bg-white/5
-                         transition-all cursor-pointer
-                         flex items-center justify-between text-right"
-            >
-              <span className="font-bold text-lg">{section.title}</span>
-              <span className="text-text-light/30 text-xl">
-                {openSection === i ? '−' : '+'}
-              </span>
-            </button>
-            {openSection === i && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                exit={{ opacity: 0, height: 0 }}
-                className="px-4 pb-4 text-text-light/60 text-sm leading-relaxed whitespace-pre-line border-t border-white/5"
-              >
-                <div className="pt-3">
-                  {section.content}
-                </div>
-              </motion.div>
-            )}
-          </motion.div>
-        ))}
+      <div className="h-display" style={{ fontSize: 56, fontWeight: 800, marginBottom: 6 }}>
+        دليل اللعبة
       </div>
+      <Arabesque width={420} />
+
+      {sections.map((s, i) => (
+        <div key={i} style={{ margin: '32px 0' }} className="fade-up">
+          <div
+            className="h-display"
+            style={{
+              fontSize: 26,
+              fontWeight: 700,
+              color: 'var(--gold-bright)',
+              marginBottom: 10,
+            }}
+          >
+            {s.title}
+          </div>
+          <div
+            style={{
+              fontFamily: 'var(--font-body)',
+              fontSize: 16,
+              lineHeight: 2,
+              color: 'var(--text-dim)',
+              whiteSpace: 'pre-line',
+            }}
+          >
+            {s.body}
+          </div>
+        </div>
+      ))}
 
       {/* Role distribution table */}
-      <div className="mt-8">
-        <h2 className="text-xl font-bold text-center mb-4">توزيع الأدوار</h2>
-        <div className="rounded-xl bg-white/5 border border-white/10 overflow-hidden">
-          <table className="w-full text-sm">
+      <div style={{ marginTop: 48 }}>
+        <div className="h-display" style={{ fontSize: 22, fontWeight: 700, marginBottom: 12, textAlign: 'center' }}>
+          توزيع الأدوار
+        </div>
+        <div className="surface" style={{ overflow: 'hidden' }}>
+          <table style={{ width: '100%', fontFamily: 'var(--font-body)', fontSize: 14, borderCollapse: 'collapse' }}>
             <thead>
-              <tr className="bg-white/5">
-                <th className="py-3 px-4 text-center text-text-light/40 font-medium">اللاعبون</th>
-                <th className="py-3 px-4 text-center text-revolution-accent font-medium">ثورة</th>
-                <th className="py-3 px-4 text-center text-regime-accent font-medium">موالون</th>
-                <th className="py-3 px-4 text-center text-gold-accent font-medium">الأسد</th>
+              <tr style={{ background: 'rgba(255,255,255,0.04)' }}>
+                <th style={{ padding: '12px', color: 'var(--text-muted)', fontWeight: 600 }}>اللاعبون</th>
+                <th style={{ padding: '12px', color: 'var(--revolution)', fontWeight: 600 }}>ثورة</th>
+                <th style={{ padding: '12px', color: '#f3b5af', fontWeight: 600 }}>موالون</th>
+                <th style={{ padding: '12px', color: 'var(--gold-bright)', fontWeight: 600 }}>الأسد</th>
               </tr>
             </thead>
             <tbody>
-              {[
-                [5, 3, 1, 1],
-                [6, 4, 1, 1],
-                [7, 4, 2, 1],
-                [8, 5, 2, 1],
-                [9, 5, 3, 1],
-                [10, 6, 3, 1],
-              ].map(([total, rev, loy, lion], i) => (
-                <tr key={total} className={`border-t border-white/5 ${i % 2 === 0 ? '' : 'bg-white/2'}`}>
-                  <td className="py-2.5 px-4 text-center font-bold">{total}</td>
-                  <td className="py-2.5 px-4 text-center text-revolution-accent">{rev}</td>
-                  <td className="py-2.5 px-4 text-center text-regime-accent">{loy}</td>
-                  <td className="py-2.5 px-4 text-center text-gold-accent">{lion}</td>
+              {distributionRows.map(([total, rev, loy, lion]) => (
+                <tr key={total} style={{ borderTop: '1px solid var(--border-subtle)' }}>
+                  <td style={{ padding: '10px', textAlign: 'center', fontWeight: 700 }}>{total}</td>
+                  <td style={{ padding: '10px', textAlign: 'center', color: 'var(--revolution)' }}>{rev}</td>
+                  <td style={{ padding: '10px', textAlign: 'center', color: '#f3b5af' }}>{loy}</td>
+                  <td style={{ padding: '10px', textAlign: 'center', color: 'var(--gold-bright)' }}>{lion}</td>
                 </tr>
               ))}
             </tbody>

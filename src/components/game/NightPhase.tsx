@@ -1,13 +1,9 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import Image from 'next/image';
-import { PlayerPrivateState, Role, Party } from '@/engine/types';
-import { ROLE_NAMES, PARTY_NAMES } from '@/lib/constants';
-import { getRoleImage, getPartyEmblem } from '@/lib/assets';
-import { Button } from '@/components/ui/Button';
-import { NIGHT_PHASE_TIMINGS } from '@/lib/constants';
+import { useState } from 'react';
+import { PlayerPrivateState, Role } from '@/engine/types';
+import { RoleCard } from './RoleCard';
+import { CardBack } from './CardBack';
 
 interface NightPhaseProps {
   privateState: PlayerPrivateState | null;
@@ -15,233 +11,158 @@ interface NightPhaseProps {
   onContinue: () => void;
 }
 
-type NightStep = 'dark' | 'reveal' | 'allies' | 'ready';
+const ROLE_DESC: Record<Role, string> = {
+  [Role.HIDDEN_LION]: 'أنت الأسد الخفي. اختبئ بين الثوار حتى تصل إلى رئاسة المجلس.',
+  [Role.LOYALIST]: 'أنت موالٍ للنظام. تعرف بقية الموالين والأسد. مرّر الإجراءات القمعية واحمِ الأسد.',
+  [Role.OPPOSITION]: 'أنت من الثوار. لا تعرف أحدًا. صوّت بحكمة، واكشف الأسد قبل وصوله إلى السلطة.',
+};
 
 /**
- * NightPhase — cinematic identity reveal at the start of the game.
+ * NightPhase — two-step identity reveal.
+ * 1. Face-down card back prompt
+ * 2. Flip to role card + allies chips + blurb.
  */
 export function NightPhase({ privateState, playerName, onContinue }: NightPhaseProps) {
-  const [step, setStep] = useState<NightStep>('dark');
-
-  useEffect(() => {
-    const timers: NodeJS.Timeout[] = [];
-    timers.push(setTimeout(() => setStep('reveal'), NIGHT_PHASE_TIMINGS.darkToReveal));
-    timers.push(setTimeout(() => setStep('allies'), NIGHT_PHASE_TIMINGS.revealToAllies));
-    timers.push(setTimeout(() => setStep('ready'), NIGHT_PHASE_TIMINGS.alliesToReady));
-    return () => timers.forEach(clearTimeout);
-  }, []);
+  const [revealed, setRevealed] = useState(false);
 
   if (!privateState) return null;
 
-  const isLion = privateState.role === Role.HIDDEN_LION;
-  const isLoyalist = privateState.role === Role.LOYALIST;
-  const isRevolution = privateState.party === Party.REVOLUTION;
+  const { role, allies } = privateState;
+  const isLion = role === Role.HIDDEN_LION;
 
   return (
-    <main className="fixed inset-0 bg-black z-50 flex flex-col items-center justify-center p-6 overflow-hidden">
-      {/* Background stars effect */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {Array.from({ length: 30 }).map((_, i) => (
-          <motion.div
-            key={i}
-            className="absolute w-1 h-1 bg-white rounded-full"
+    <main
+      style={{
+        minHeight: '100dvh',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: 'var(--pad-screen)',
+        paddingBottom: 'max(var(--pad-screen), env(safe-area-inset-bottom))',
+        gap: 'var(--gap-stack)',
+      }}
+    >
+      <div className="chip chip-gold fade-up">الاجتماع السري</div>
+      <h2
+        className="h-display fade-up fade-up-1"
+        style={{ fontSize: 'var(--fs-display-lg)', fontWeight: 700, margin: 0, textAlign: 'center' }}
+      >
+        مرحبًا <span style={{ color: 'var(--gold-bright)' }}>{playerName}</span>
+      </h2>
+
+      {!revealed ? (
+        <>
+          <p
+            className="fade-up fade-up-2"
             style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
+              color: 'var(--text-muted)',
+              maxWidth: 'min(440px, 100%)',
+              textAlign: 'center',
+              lineHeight: 1.75,
+              fontSize: 14,
             }}
-            animate={{ opacity: [0, 0.6, 0] }}
-            transition={{
-              repeat: Infinity,
-              duration: 2 + Math.random() * 3,
-              delay: Math.random() * 2,
+          >
+            تأكّد ألّا أحد ينظر، ثم اكشف هويّتك.
+          </p>
+          <button
+            type="button"
+            className="fade-up fade-up-2 breathe"
+            onClick={() => setRevealed(true)}
+            style={{
+              cursor: 'pointer',
+              padding: 16,
+              background: 'transparent',
+              border: 'none',
+              borderRadius: 'var(--r-card)',
             }}
-          />
-        ))}
-      </div>
-
-      <AnimatePresence mode="wait">
-        {/* Step 1: Darkness */}
-        {step === 'dark' && (
-          <motion.div
-            key="dark"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="text-center"
+            aria-label="اكشف هويّتي"
           >
-            <motion.p
-              animate={{ opacity: [0.4, 1, 0.4] }}
-              transition={{ repeat: Infinity, duration: 2 }}
-              className="text-3xl text-gold-accent font-bold"
-            >
-              الجميع يغلق عينيه...
-            </motion.p>
-            <p className="text-text-light/30 text-sm mt-4">الليل يخيّم على دمشق</p>
-          </motion.div>
-        )}
-
-        {/* Step 2: Identity reveal */}
-        {step === 'reveal' && (
-          <motion.div
-            key="reveal"
-            initial={{ opacity: 0, scale: 0.5, rotateY: 180 }}
-            animate={{ opacity: 1, scale: 1, rotateY: 0 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.8, type: 'spring', stiffness: 100 }}
-            className="text-center space-y-6"
+            <CardBack size="lg" />
+          </button>
+          <button
+            className="btn btn-primary btn-lg fade-up fade-up-3"
+            onClick={() => setRevealed(true)}
           >
-            <p className="text-text-light/40 text-lg">
-              مرحباً، <span className="text-gold-accent">{playerName}</span>
-            </p>
-
-            {/* Identity card */}
-            <motion.div
-              initial={{ boxShadow: '0 0 0px transparent' }}
-              animate={{
-                boxShadow: isRevolution
-                  ? '0 0 40px rgba(26, 122, 92, 0.4)'
-                  : '0 0 40px rgba(139, 58, 58, 0.4)',
-              }}
-              className={`mx-auto max-w-xs p-8 rounded-2xl border-2
-                ${isRevolution
-                  ? 'border-revolution-primary bg-gradient-to-b from-revolution-primary/20 to-revolution-dark/30'
-                  : 'border-regime-primary bg-gradient-to-b from-regime-primary/20 to-regime-dark/30'
-                }`}
+            اكشف هويّتي
+          </button>
+        </>
+      ) : (
+        <>
+          <div className="fade-up">
+            <RoleCard role={role} size="lg" />
+          </div>
+          <p
+            className="fade-up fade-up-1"
+            style={{
+              color: 'var(--text-dim)',
+              maxWidth: 'min(440px, 100%)',
+              textAlign: 'center',
+              lineHeight: 1.75,
+              fontSize: 15,
+            }}
+          >
+            {ROLE_DESC[role]}
+          </p>
+          {allies.length > 0 && (
+            <div
+              className="surface fade-up fade-up-2"
+              style={{ padding: 'var(--pad-card)', maxWidth: 'min(460px, 100%)', width: '100%' }}
             >
-              {/* Role character image */}
-              <div className="mb-4 flex justify-center">
-                <div className="w-32 h-32 rounded-xl overflow-hidden border-2 border-white/10">
-                  <Image
-                    src={getRoleImage(privateState.role)}
-                    alt={ROLE_NAMES[privateState.role]}
-                    width={128}
-                    height={128}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-              </div>
-
-              {/* Role name */}
-              <h2 className="text-3xl font-black mb-2">
-                {ROLE_NAMES[privateState.role]}
-              </h2>
-
-              {/* Party */}
-              <p className={`text-lg font-bold
-                ${isRevolution ? 'text-revolution-accent' : 'text-regime-accent'}`}
+              <div
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  gap: 10,
+                  rowGap: 8,
+                }}
               >
-                فريق {PARTY_NAMES[privateState.party]}
-              </p>
-
-              {/* Special message for Hidden Lion */}
-              {isLion && (
-                <motion.p
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.5 }}
-                  className="mt-4 text-sm text-gold-accent/70 border-t border-white/10 pt-3"
+                <div
+                  className="eyebrow"
+                  style={{
+                    color: isLion ? '#f3b5af' : 'var(--gold)',
+                    flexShrink: 0,
+                  }}
                 >
-                  أنت القائد المختفي. ابقَ مخفياً واكسب ثقة الجميع.
-                </motion.p>
-              )}
-
-              {isLoyalist && (
-                <motion.p
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.5 }}
-                  className="mt-4 text-sm text-regime-accent/70 border-t border-white/10 pt-3"
+                  {isLion ? 'مواليوك يعرفونك' : 'حلفاؤك من النظام'}
+                </div>
+                <div
+                  style={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    gap: 8,
+                    flex: 1,
+                    justifyContent: 'flex-end',
+                    minWidth: 0,
+                  }}
                 >
-                  ساعد الأسد الخفي في الوصول للسلطة.
-                </motion.p>
-              )}
-
-              {isRevolution && (
-                <motion.p
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.5 }}
-                  className="mt-4 text-sm text-revolution-accent/70 border-t border-white/10 pt-3"
-                >
-                  احمِ الثورة واكشف الأسد الخفي.
-                </motion.p>
-              )}
-            </motion.div>
-          </motion.div>
-        )}
-
-        {/* Step 3: Allies */}
-        {step === 'allies' && (
-          <motion.div
-            key="allies"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="text-center space-y-6"
-          >
-            {privateState.allies.length > 0 ? (
-              <>
-                <p className="text-lg text-text-light/60">
-                  {isLion ? 'حلفاؤك الموالون:' : 'حلفاؤك في الفريق:'}
-                </p>
-                <div className="flex flex-wrap gap-3 justify-center">
-                  {privateState.allies.map((name, i) => (
-                    <motion.div
-                      key={name}
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: i * 0.3 }}
-                      className="py-2 px-5 rounded-xl bg-regime-primary/20 border border-regime-primary/40
-                                 text-regime-accent font-bold text-lg"
+                  {allies.map((name, i) => (
+                    <div
+                      key={i}
+                      className="chip chip-regime"
+                      style={{ padding: '6px 14px', fontSize: 13, fontWeight: 600 }}
                     >
                       {name}
-                    </motion.div>
+                    </div>
                   ))}
                 </div>
-                <p className="text-xs text-text-light/30">احفظ هذه المعلومة جيداً</p>
-              </>
-            ) : (
-              <>
-                <p className="text-lg text-text-light/60">
-                  أنت لا تعرف حلفاءك بالتحديد.
-                </p>
-                <p className="text-sm text-text-light/30">
-                  عليك أن تكتشف من يقف معك بالملاحظة والذكاء.
-                </p>
-              </>
-            )}
-          </motion.div>
-        )}
-
-        {/* Step 4: Ready */}
-        {step === 'ready' && (
-          <motion.div
-            key="ready"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="text-center space-y-6"
-          >
-            <motion.p
-              animate={{ opacity: [0.5, 1, 0.5] }}
-              transition={{ repeat: Infinity, duration: 1.5 }}
-              className="text-2xl text-gold-accent font-bold"
+              </div>
+            </div>
+          )}
+          <div className="sticky-cta-mobile">
+            <button
+              className="btn btn-primary btn-lg fade-up fade-up-3"
+              onClick={() => {
+                setRevealed(false);
+                onContinue();
+              }}
             >
-              الجميع يفتح عينيه
-            </motion.p>
-            <p className="text-text-light/40">تبدأ الجولة الأولى</p>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5 }}
-            >
-              <Button variant="gold" size="lg" onClick={onContinue}>
-                ابدأ اللعب
-              </Button>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+              أخفِ وانتقل
+            </button>
+          </div>
+        </>
+      )}
     </main>
   );
 }

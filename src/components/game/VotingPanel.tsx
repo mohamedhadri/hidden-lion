@@ -1,7 +1,7 @@
 'use client';
 
-import { motion } from 'framer-motion';
-import { VoteCard } from '@/components/ui/Card';
+import { useState } from 'react';
+import { BallotCard } from './BallotCard';
 
 interface VotingPanelProps {
   candidateName: string;
@@ -11,65 +11,81 @@ interface VotingPanelProps {
 }
 
 /**
- * VotingPanel — approve/disapprove voting UI shown to each player.
+ * VotingPanel — approve/disapprove ballot cards.
  */
 export function VotingPanel({ candidateName, presidentName, hasVoted, onVote }: VotingPanelProps) {
+  const [chose, setChose] = useState<'approve' | 'disapprove' | null>(null);
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="w-full text-center space-y-6"
+    <div
+      className="fade-up"
+      style={{
+        width: '100%',
+        textAlign: 'center',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 24,
+        alignItems: 'center',
+      }}
     >
-      {/* Election info */}
-      <div className="space-y-2">
-        <p className="text-text-light/50 text-sm">التصويت على الحكومة</p>
-        <div className="flex items-center justify-center gap-4 text-lg">
-          <div className="text-center">
-            <p className="text-xs text-gold-accent/60">الرئيس</p>
-            <p className="font-bold text-gold-accent"><span role="img" aria-label="الرئيس">👑</span> {presidentName}</p>
-          </div>
-          <span className="text-text-light/20">+</span>
-          <div className="text-center">
-            <p className="text-xs text-revolution-accent/60">رئيس المجلس</p>
-            <p className="font-bold text-revolution-accent"><span role="img" aria-label="رئيس المجلس">⚖️</span> {candidateName}</p>
-          </div>
+      <div className="eyebrow">التصويت على الحكومة</div>
+
+      <div
+        className="surface"
+        style={{
+          padding: 'var(--pad-card)',
+          display: 'flex',
+          gap: 'clamp(14px, 4vw, 30px)',
+          fontFamily: 'var(--font-body)',
+          flexWrap: 'wrap',
+          justifyContent: 'center',
+        }}
+      >
+        <div>
+          <div style={{ fontSize: 11, color: 'var(--gold)', letterSpacing: '0.15em' }}>الرئيس</div>
+          <div style={{ fontWeight: 700, color: 'var(--gold-bright)', marginTop: 4 }}>{presidentName}</div>
+        </div>
+        <div>
+          <div style={{ fontSize: 11, color: '#f3b5af', letterSpacing: '0.15em' }}>رئيس المجلس</div>
+          <div style={{ fontWeight: 700, color: 'var(--text)', marginTop: 4 }}>{candidateName}</div>
         </div>
       </div>
 
-      {/* Vote cards */}
       {!hasVoted ? (
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.3 }}
-          className="flex gap-6 justify-center"
-        >
-          <VoteCard
-            vote="approve"
-            size="lg"
-            onClick={() => onVote('approve')}
-          />
-          <VoteCard
-            vote="disapprove"
-            size="lg"
-            onClick={() => onVote('disapprove')}
-          />
-        </motion.div>
-      ) : (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="py-8"
-        >
-          <motion.div
-            animate={{ opacity: [0.5, 1, 0.5] }}
-            transition={{ repeat: Infinity, duration: 1.5 }}
-            className="text-text-light/40 text-lg"
+        <>
+          <div style={{ display: 'flex', gap: 'clamp(10px, 3vw, 20px)', flexWrap: 'wrap', justifyContent: 'center' }}>
+            <BallotCard
+              vote="approve"
+              size="md"
+              selected={chose === 'approve'}
+              onClick={() => setChose('approve')}
+              perRow={2}
+            />
+            <BallotCard
+              vote="disapprove"
+              size="md"
+              selected={chose === 'disapprove'}
+              onClick={() => setChose('disapprove')}
+              perRow={2}
+            />
+          </div>
+          <button
+            className="btn btn-primary"
+            disabled={!chose}
+            onClick={() => chose && onVote(chose)}
+            style={{ marginTop: 8 }}
           >
-            بانتظار تصويت الآخرين...
-          </motion.div>
-        </motion.div>
+            ثبّت التصويت
+          </button>
+        </>
+      ) : (
+        <div
+          className="pulse-glow"
+          style={{ color: 'var(--text-muted)', fontSize: 18, padding: '32px 0' }}
+        >
+          بانتظار تصويت الآخرين...
+        </div>
       )}
-    </motion.div>
+    </div>
   );
 }

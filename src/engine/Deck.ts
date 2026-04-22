@@ -1,4 +1,5 @@
 import { CardType } from './types';
+import { Rng, defaultRng } from './rng';
 
 /**
  * Manages the law card deck (كومة السحب والإهمال)
@@ -7,8 +8,10 @@ import { CardType } from './types';
 export class Deck {
   private drawPile: CardType[] = [];
   private discardPile: CardType[] = [];
+  private rng: Rng;
 
-  constructor() {
+  constructor(rng: Rng = defaultRng) {
+    this.rng = rng;
     this.reset();
   }
 
@@ -32,7 +35,7 @@ export class Deck {
   /** Fisher-Yates shuffle */
   private shuffle(): void {
     for (let i = this.drawPile.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
+      const j = Math.floor(this.rng() * (i + 1));
       [this.drawPile[i], this.drawPile[j]] = [this.drawPile[j], this.drawPile[i]];
     }
   }

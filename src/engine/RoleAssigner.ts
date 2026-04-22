@@ -1,10 +1,11 @@
 import { Player, Role, Party, ROLE_DISTRIBUTION } from './types';
+import { Rng, defaultRng } from './rng';
 
 /**
  * Assigns roles to players based on player count.
  * Always: 1 Hidden Lion + N Loyalists + M Opposition
  */
-export function assignRoles(playerNames: string[]): Player[] {
+export function assignRoles(playerNames: string[], rng: Rng = defaultRng): Player[] {
   const count = playerNames.length;
   const distribution = ROLE_DISTRIBUTION[count];
 
@@ -30,7 +31,7 @@ export function assignRoles(playerNames: string[]): Player[] {
 
   // Shuffle roles
   for (let i = roles.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(rng() * (i + 1));
     [roles[i], roles[j]] = [roles[j], roles[i]];
   }
 

@@ -6,7 +6,8 @@
       "Bash(npm install:*)",
       "Bash(npx next:*)",
       "mcp__Claude_Preview__preview_start",
-      "Bash(npm run:*)"
+      "Bash(npm run:*)",
+      "Bash(taskkill //PID 21068 //F)"
     ]
   }
 }

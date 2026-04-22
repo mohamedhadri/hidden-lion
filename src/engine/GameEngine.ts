@@ -1,5 +1,6 @@
 import { Deck } from './Deck';
 import { assignRoles, getNightPhaseAllies } from './RoleAssigner';
+import { Rng, defaultRng } from './rng';
 import {
   CardType,
   ExecutivePower,
@@ -32,9 +33,11 @@ export class GameEngine {
   private state: FullGameState;
   private deck: Deck;
   private onStateChange?: () => void;
+  private rng: Rng;
 
-  constructor(onStateChange?: () => void) {
-    this.deck = new Deck();
+  constructor(onStateChange?: () => void, rng: Rng = defaultRng) {
+    this.rng = rng;
+    this.deck = new Deck(rng);
     this.onStateChange = onStateChange;
     this.state = this.createInitialState();
   }
@@ -75,13 +78,13 @@ export class GameEngine {
     }
 
     // Assign roles
-    const players = assignRoles(playerNames);
+    const players = assignRoles(playerNames, this.rng);
 
     // Reset deck
     this.deck.reset();
 
     // Pick random starting president
-    const startingPresidentIndex = Math.floor(Math.random() * players.length);
+    const startingPresidentIndex = Math.floor(this.rng() * players.length);
 
     this.state = {
       ...this.createInitialState(),

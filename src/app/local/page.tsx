@@ -1,124 +1,224 @@
 'use client';
 
 import { useState } from 'react';
-import { motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
+import Image from 'next/image';
+import { ROLE_DISTRIBUTION } from '@/engine/types';
+
+const DEFAULT_NAMES = ['إلفا', 'كارلا', 'خليل', 'أحمد', 'إيهاب', 'سلمى', '', '', '', ''];
 
 export default function LocalSetupPage() {
   const router = useRouter();
-  const [playerNames, setPlayerNames] = useState<string[]>(['', '', '', '', '']);
+  const [names, setNames] = useState<string[]>(DEFAULT_NAMES);
   const [error, setError] = useState('');
-
-  const addPlayer = () => {
-    if (playerNames.length >= 10) return;
-    setPlayerNames([...playerNames, '']);
-  };
-
-  const removePlayer = (index: number) => {
-    if (playerNames.length <= 5) return;
-    setPlayerNames(playerNames.filter((_, i) => i !== index));
-  };
-
-  const updateName = (index: number, name: string) => {
-    const updated = [...playerNames];
-    updated[index] = name;
-    setPlayerNames(updated);
-    setError('');
-  };
+  const count = names.filter((n) => n.trim()).length;
+  const valid = count >= 5 && count <= 10;
 
   const startGame = () => {
-    const names = playerNames.map(n => n.trim()).filter(n => n.length > 0);
-    if (names.length < 5) {
-      setError('يجب إدخال أسماء 5 لاعبين على الأقل');
+    const trimmed = names.map((n) => n.trim()).filter((n) => n.length > 0);
+    if (trimmed.length < 5) {
+      setError('يجب إدخال أسماء ٥ لاعبين على الأقل');
       return;
     }
-    if (new Set(names).size !== names.length) {
+    if (new Set(trimmed).size !== trimmed.length) {
       setError('لا يمكن تكرار الأسماء');
       return;
     }
-    // Store names in sessionStorage and navigate to local game
-    sessionStorage.setItem('localPlayers', JSON.stringify(names));
+    sessionStorage.setItem('localPlayers', JSON.stringify(trimmed));
     router.push('/local/play');
   };
 
+  const update = (i: number, v: string) => {
+    const c = [...names];
+    c[i] = v;
+    setNames(c);
+    setError('');
+  };
+
+  const dist = valid ? ROLE_DISTRIBUTION[count] : null;
+
   return (
-    <main className="flex-1 flex flex-col items-center justify-center p-6">
-      <div className="w-full max-w-md mx-auto">
-        <button
-          onClick={() => router.push('/')}
-          className="mb-6 text-text-light/40 hover:text-text-light transition-colors cursor-pointer"
-        >
-          ← رجوع
-        </button>
+    <main
+      style={{
+        maxWidth: 760,
+        margin: '0 auto',
+        padding: 'var(--pad-screen)',
+        paddingBottom: 'max(56px, env(safe-area-inset-bottom))',
+        width: '100%',
+      }}
+    >
+      <button className="btn btn-ghost btn-sm" onClick={() => router.push('/')} style={{ marginBottom: 28 }}>
+        → عودة
+      </button>
 
-        <h1 className="text-3xl font-bold text-center mb-2">اللعب المحلي</h1>
-        <p className="text-center text-text-light/40 text-sm mb-8">
-          أدخل أسماء اللاعبين (5-10)
-        </p>
-
-        <div className="space-y-3 mb-6">
-          {playerNames.map((name, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: i * 0.05 }}
-              className="flex items-center gap-2"
-            >
-              <span className="text-text-light/30 text-sm w-6 text-left">{i + 1}</span>
-              <input
-                type="text"
-                value={name}
-                onChange={(e) => updateName(i, e.target.value)}
-                placeholder={`اللاعب ${i + 1}`}
-                maxLength={20}
-                className="flex-1 py-2.5 px-4 rounded-lg bg-white/10 border border-white/10
-                           text-white placeholder-white/20 text-base
-                           focus:outline-none focus:border-gold-accent transition-colors"
-                dir="rtl"
-              />
-              {playerNames.length > 5 && (
-                <button
-                  onClick={() => removePlayer(i)}
-                  className="w-8 h-8 rounded-lg bg-regime-primary/20 text-regime-accent
-                             hover:bg-regime-primary/40 transition text-sm cursor-pointer"
-                >
-                  ✕
-                </button>
-              )}
-            </motion.div>
-          ))}
-        </div>
-
-        {playerNames.length < 10 && (
-          <button
-            onClick={addPlayer}
-            className="w-full py-2 rounded-lg bg-white/5 border border-dashed border-white/10
-                       text-text-light/30 hover:text-text-light/60 hover:border-white/20
-                       transition mb-6 cursor-pointer"
-          >
-            + إضافة لاعب
-          </button>
-        )}
-
-        {error && (
-          <p className="text-regime-accent text-sm mb-4 text-center">{error}</p>
-        )}
-
-        <button
-          onClick={startGame}
-          className="w-full py-4 rounded-xl text-lg font-bold cursor-pointer
-                     bg-gradient-to-l from-brown-border to-gold-dark
-                     hover:from-gold-accent hover:to-brown-border
-                     transition-all text-white"
-        >
-          ابدأ اللعبة
-        </button>
-
-        <p className="text-center text-text-light/20 text-xs mt-4">
-          سيتم تمرير الجهاز بين اللاعبين في كل دور
+      <div className="fade-up">
+        <div className="eyebrow">المرحلة الأولى</div>
+        <h1 className="h-display" style={{ fontSize: 'clamp(28px, 8vw, 44px)', fontWeight: 800, margin: '10px 0 8px' }}>
+          إعداد المجلس
+        </h1>
+        <p style={{ color: 'var(--text-muted)', fontSize: 15, margin: '0 0 4px' }}>
+          أدخل أسماء اللاعبين (٥ إلى ١٠)
         </p>
       </div>
+
+      <div className="hairline" style={{ margin: '24px 0 28px' }} />
+
+      {/* Role distribution */}
+      <div className="surface fade-up fade-up-1" style={{ padding: '20px 22px', marginBottom: 24 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+          <div>
+            <div className="eyebrow" style={{ fontSize: 10 }}>التوزيع</div>
+            <div className="h-display" style={{ fontSize: 24, marginTop: 4 }}>
+              {count} {count === 1 ? 'لاعب' : count === 2 ? 'لاعبَان' : 'لاعبين'}
+            </div>
+          </div>
+          <div className={`chip ${valid ? 'chip-gold' : ''}`}>
+            {valid ? 'جاهز للبدء' : count < 5 ? `أضف ${5 - count} آخرين` : 'أكثر من الحد'}
+          </div>
+        </div>
+        {dist && (
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10 }}>
+            <FactionBadge count={dist.opposition} label="ثوّار" sub="الثورة" tone="revolution" img="/assets/opposition.png" />
+            <FactionBadge count={dist.loyalists} label="موالون" sub="النظام" tone="regime" img="/assets/loyalist.png" />
+            <FactionBadge count={1} label="الأسد" sub="الخفي" tone="gold" img="/assets/hidden-lion.png" />
+          </div>
+        )}
+      </div>
+
+      {/* Player inputs */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(clamp(180px, 44vw, 260px), 1fr))', gap: 10 }}>
+        {names.map((name, i) => {
+          const active = !!name.trim();
+          const required = i < 5;
+          return (
+            <div
+              key={i}
+              className="fade-up"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 12,
+                padding: '10px 14px',
+                background: active ? 'var(--surface-glass-hi)' : 'var(--surface-glass)',
+                border: `1px solid ${active ? 'var(--border-gold)' : 'var(--border-subtle)'}`,
+                borderRadius: 'var(--r-md)',
+                transition: 'all 0.2s',
+              }}
+            >
+              <div
+                style={{
+                  width: 34,
+                  height: 34,
+                  borderRadius: '50%',
+                  background: active ? 'linear-gradient(135deg, var(--gold-dim), var(--gold))' : 'var(--surface-glass)',
+                  color: active ? '#1a1409' : 'var(--text-faint)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontFamily: 'var(--font-display)',
+                  fontWeight: 800,
+                  fontSize: 15,
+                  flexShrink: 0,
+                  border: active ? 'none' : '1px solid var(--border-subtle)',
+                }}
+              >
+                {i + 1}
+              </div>
+              <input
+                value={name}
+                onChange={(e) => update(i, e.target.value)}
+                placeholder={required ? `لاعب ${i + 1}` : `لاعب ${i + 1} (اختياري)`}
+                maxLength={20}
+                style={{
+                  flex: 1,
+                  border: 'none',
+                  background: 'transparent',
+                  fontFamily: 'var(--font-body)',
+                  fontSize: 15,
+                  color: 'var(--text)',
+                  outline: 'none',
+                  direction: 'rtl',
+                }}
+              />
+            </div>
+          );
+        })}
+      </div>
+
+      {error && (
+        <p style={{ color: 'var(--regime)', fontSize: 14, marginTop: 16, textAlign: 'center' }}>{error}</p>
+      )}
+
+      <button
+        className="btn btn-primary btn-lg"
+        disabled={!valid}
+        onClick={startGame}
+        style={{ width: '100%', marginTop: 32 }}
+      >
+        {valid ? `ابدأ اللعبة — ${count} لاعبين` : 'أضف الحد الأدنى من اللاعبين'}
+      </button>
     </main>
+  );
+}
+
+function FactionBadge({
+  count,
+  label,
+  sub,
+  tone,
+  img,
+}: {
+  count: number;
+  label: string;
+  sub: string;
+  tone: 'revolution' | 'regime' | 'gold';
+  img: string;
+}) {
+  const toneStyles = {
+    revolution: { color: 'var(--revolution)', bg: 'rgba(46,204,113,0.08)', border: 'rgba(46,204,113,0.3)' },
+    regime: { color: '#f3b5af', bg: 'rgba(192,57,43,0.1)', border: 'rgba(192,57,43,0.35)' },
+    gold: { color: 'var(--gold-bright)', bg: 'rgba(212,168,67,0.1)', border: 'rgba(212,168,67,0.4)' },
+  }[tone];
+
+  return (
+    <div
+      style={{
+        padding: '12px 10px',
+        borderRadius: 'var(--r-md)',
+        background: toneStyles.bg,
+        border: `1px solid ${toneStyles.border}`,
+        textAlign: 'center',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: 4,
+      }}
+    >
+      <div style={{ width: 40, height: 40, borderRadius: 10, overflow: 'hidden', position: 'relative', opacity: 0.92 }}>
+        <Image src={img} alt="" fill sizes="40px" style={{ objectFit: 'cover' }} />
+      </div>
+      <div
+        style={{
+          fontFamily: 'var(--font-display)',
+          fontSize: 26,
+          fontWeight: 800,
+          color: toneStyles.color,
+          lineHeight: 1,
+        }}
+      >
+        {count}
+      </div>
+      <div style={{ fontFamily: 'var(--font-body)', fontSize: 12, color: 'var(--text-dim)' }}>{label}</div>
+      <div
+        style={{
+          fontFamily: 'var(--font-body)',
+          fontSize: 10,
+          color: 'var(--text-faint)',
+          letterSpacing: '0.15em',
+        }}
+      >
+        {sub}
+      </div>
+    </div>
   );
 }

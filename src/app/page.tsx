@@ -1,126 +1,157 @@
-"use client";
+'use client';
 
-import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
-import Image from "next/image";
+import { useRouter } from 'next/navigation';
+import Image from 'next/image';
 
 export default function Home() {
   const router = useRouter();
 
   return (
-    <main className="flex-1 flex flex-col items-center justify-between p-6 py-8 relative overflow-hidden min-h-dvh">
-      {/* Background decorative elements */}
-      <div className="absolute inset-0 opacity-5 pointer-events-none">
-        <div className="absolute top-20 right-20 w-64 h-64 rounded-full bg-revolution-primary blur-3xl" />
-        <div className="absolute bottom-20 left-20 w-64 h-64 rounded-full bg-regime-primary blur-3xl" />
+    <main
+      className="flex-1 flex flex-col items-center justify-between text-center relative"
+      style={{
+        padding: 'var(--pad-screen)',
+        paddingBottom: 'max(var(--pad-screen), env(safe-area-inset-bottom))',
+        minHeight: '100dvh',
+      }}
+    >
+      <div className="eyebrow fade-up" style={{ marginTop: 16 }}>
+        سوريا على مفترق طرق · دمشق ٢٠٢٤
       </div>
 
-      {/* Main content */}
-      <div className="relative z-10 text-center max-w-lg mx-auto flex flex-col items-center flex-1 justify-center w-full">
-        {/* Logo / Title */}
-        <motion.div
-          initial={{ opacity: 0, y: -30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
-          className="mb-6 md:mb-8">
-          {/* Character image */}
-          <motion.div
-            initial={{ scale: 0.8, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ delay: 0.2, duration: 0.6 }}
-            className="w-30 h-36 md:w-36 md:h-36 mx-auto mb-3 rounded-2xl overflow-hidden border-2 border-regime-primary/40 shadow-lg shadow-regime-primary/20">
-            <Image
-              src="/images/characters/hidden-lion.png"
-              alt="الأسد الخفي"
-              width={128}
-              height={128}
-              className="w-full h-full object-cover"
-              priority
-            />
-          </motion.div>
+      <div
+        className="flex flex-col items-center w-full"
+        style={{ flex: 1, justifyContent: 'center', maxWidth: 520 }}
+      >
+        {/* Hero portrait */}
+        <div
+          className="fade-up fade-up-1 breathe"
+          style={{
+            width: 'var(--hero-size)',
+            height: 'var(--hero-size)',
+            borderRadius: 28,
+            overflow: 'hidden',
+            position: 'relative',
+            marginBottom: 28,
+            border: '2px solid rgba(192,57,43,0.5)',
+            boxShadow: '0 0 48px rgba(192,57,43,0.3), 0 20px 48px rgba(0,0,0,0.6)',
+          }}
+        >
+          <Image
+            src="/assets/hidden-lion.png"
+            alt="الأسد الخفي"
+            fill
+            sizes="180px"
+            priority
+            style={{ objectFit: 'cover' }}
+          />
+          <div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              background: 'radial-gradient(circle at center, transparent 50%, rgba(10,14,31,0.7) 100%)',
+              pointerEvents: 'none',
+            }}
+          />
+        </div>
 
-          <h1 className="text-5xl md:text-7xl font-black mb-3 leading-tight whitespace-nowrap">
-            <span className="text-gold-accent">الأسد </span>
-            <span className="text-white">الخفي</span>
-          </h1>
-          <div className="w-24 h-1 bg-gold-accent mx-auto rounded-full mb-3" />
-          <p className="text-text-light/60 text-base md:text-lg">لعبة ورق سياسية استراتيجية</p>
-        </motion.div>
+        <h1
+          className="h-display fade-up fade-up-2"
+          style={{
+            fontSize: 'clamp(52px, 10vw, 92px)',
+            fontWeight: 800,
+            margin: '0 0 6px',
+            letterSpacing: '-0.02em',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          <span className="shimmer-text">الأسد</span>{' '}
+          <span style={{ color: 'var(--text)' }}>الخفي</span>
+        </h1>
 
-        {/* Tagline */}
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.4, duration: 0.6 }}
-          className="text-text-light/40 text-sm mb-8 md:mb-12 max-w-sm mx-auto leading-relaxed">
-          هل ستنتصر الثورة وتبني الدولة؟ أم ستعود الديكتاتورية بوجه جديد؟
-        </motion.p>
+        <div className="hairline-thick fade-up fade-up-2" style={{ width: 96, margin: '14px auto 18px' }} />
 
-        {/* Play mode buttons */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6, duration: 0.6 }}
-          className="space-y-3 md:space-y-4 w-full">
-          {/* Online Play */}
+        <div
+          className="fade-up fade-up-3"
+          style={{
+            fontFamily: 'var(--font-body)',
+            fontSize: 15,
+            color: 'var(--text-dim)',
+            letterSpacing: '0.12em',
+            marginBottom: 10,
+          }}
+        >
+          لعبة ورق سياسيّة استراتيجيّة
+        </div>
+
+        <p
+          className="fade-up fade-up-3"
+          style={{
+            fontFamily: 'var(--font-body)',
+            fontSize: 14,
+            color: 'var(--text-muted)',
+            maxWidth: 380,
+            lineHeight: 1.75,
+            margin: '18px 0 36px',
+          }}
+        >
+          هل ستنتصر الثورة وتبني الدولة؟
+          <br />
+          أم تعود الدكتاتورية بوجه جديد؟
+        </p>
+
+        {/* Actions */}
+        <div
+          className="fade-up fade-up-4"
+          style={{ display: 'flex', flexDirection: 'column', gap: 12, width: '100%', maxWidth: 'min(420px, 100%)' }}
+        >
           <button
-            onClick={() => router.push("/lobby")}
-            className="w-full py-3.5 md:py-4 px-8 rounded-xl text-xl font-bold cursor-pointer
-                       bg-gradient-to-l from-revolution-primary to-revolution-dark
-                       hover:from-revolution-accent hover:to-revolution-primary
-                       transition-all duration-300 transform hover:scale-[1.02]
-                       shadow-lg hover:shadow-revolution-primary/30
-                       focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-dark
-                       text-white">
+            className="btn btn-primary btn-lg"
+            onClick={() => router.push('/local')}
+            style={{ width: '100%' }}
+          >
+            ابدأ لعبة محلّية
+            <span style={{ fontSize: 12, opacity: 0.75, fontWeight: 500, marginInlineStart: 8 }}>
+              مرّر الجهاز بين اللاعبين
+            </span>
+          </button>
+          <button
+            className="btn"
+            onClick={() => router.push('/lobby')}
+            style={{ width: '100%', borderColor: 'var(--border-gold)', color: 'var(--gold-bright)' }}
+          >
             اللعب أونلاين
-            <span className="block text-sm font-normal opacity-70 mt-0.5">العب مع أصدقائك عبر الإنترنت</span>
+            <span style={{ fontSize: 12, opacity: 0.7, fontWeight: 500, marginInlineStart: 8 }}>
+              مع أصدقائك عبر الإنترنت
+            </span>
           </button>
+          <div style={{ display: 'flex', gap: 10 }}>
+            <button className="btn btn-ghost" onClick={() => router.push('/rules')} style={{ flex: 1 }}>
+              دليل اللعبة
+            </button>
+            <button className="btn btn-ghost" onClick={() => router.push('/glossary')} style={{ flex: 1 }}>
+              معجم السلطة
+            </button>
+          </div>
+        </div>
 
-          {/* Local Play */}
-          <button
-            onClick={() => router.push("/local")}
-            className="w-full py-3.5 md:py-4 px-8 rounded-xl text-xl font-bold cursor-pointer
-                       bg-gradient-to-l from-brown-border to-gold-dark
-                       hover:from-gold-accent hover:to-brown-border
-                       transition-all duration-300 transform hover:scale-[1.02]
-                       shadow-lg hover:shadow-gold-accent/30
-                       focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-dark
-                       text-white">
-            اللعب المحلي
-            <span className="block text-sm font-normal opacity-70 mt-0.5">مرر الجهاز بين اللاعبين</span>
-          </button>
-
-          {/* Rules */}
-          <button
-            onClick={() => router.push("/rules")}
-            className="w-full py-2.5 md:py-3 px-8 rounded-xl text-lg font-medium cursor-pointer
-                       bg-white/5 hover:bg-white/10
-                       border border-white/10 hover:border-white/20
-                       transition-all duration-300
-                       focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-dark
-                       text-text-light/60 hover:text-text-light">
-            قواعد اللعبة
-          </button>
-        </motion.div>
-
-        {/* Player count info */}
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1, duration: 0.6 }}
-          className="mt-6 text-text-light/30 text-xs">
-          5 - 10 لاعبين
-        </motion.p>
+        <div className="fade-up fade-up-4 chip chip-gold" style={{ marginTop: 28 }}>
+          ٥ — ١٠ لاعبين
+        </div>
       </div>
 
-      {/* Footer */}
-      <motion.footer
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.2, duration: 0.6 }}
-        className="relative z-10 text-center text-text-light/20 text-xs pt-4">
-        سوريا على مفترق طرق — دمشق 2024
-      </motion.footer>
+      <div
+        className="fade-up fade-up-4"
+        style={{
+          fontFamily: 'var(--font-body)',
+          fontSize: 11,
+          color: 'var(--text-faint)',
+          letterSpacing: '0.15em',
+          marginTop: 32,
+        }}
+      >
+        مبنيّة على Secret Hitler · CC BY-NC-SA ٤٫٠
+      </div>
     </main>
   );
 }

@@ -1,8 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { Button } from '@/components/ui/Button';
+import { useEffect, useState } from 'react';
+import { CardBack } from './CardBack';
 
 interface PassDeviceScreenProps {
   nextPlayerName: string;
@@ -10,68 +9,86 @@ interface PassDeviceScreenProps {
 }
 
 /**
- * PassDeviceScreen — shown between player turns in pass-and-play mode.
- * Covers the screen to prevent peeking, then reveals after confirmation.
+ * Shown between player turns in pass-and-play mode.
  */
 export function PassDeviceScreen({ nextPlayerName, onReady }: PassDeviceScreenProps) {
   const [confirmed, setConfirmed] = useState(false);
 
+  useEffect(() => {
+    if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+      try { navigator.vibrate(60); } catch {}
+    }
+  }, [nextPlayerName]);
+
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      className="fixed inset-0 z-50 bg-bg-dark flex flex-col items-center justify-center p-6"
+    <main
+      style={{
+        minHeight: '100dvh',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: 'var(--pad-screen)',
+        paddingBottom: 'max(var(--pad-screen), env(safe-area-inset-bottom))',
+        gap: 'var(--gap-stack)',
+        background: 'var(--surface-overlay)',
+      }}
     >
-      <motion.div
-        initial={{ scale: 0.9, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ delay: 0.2 }}
-        className="text-center space-y-8 max-w-sm"
+      <div className="chip chip-gold fade-up">اللعب المحلي</div>
+
+      <div
+        className="h-display fade-up fade-up-1"
+        style={{ fontSize: 'var(--fs-display-md)', fontWeight: 600, color: 'var(--text-muted)' }}
       >
-        {/* Shield icon */}
-        <motion.div
-          animate={{ rotate: [0, 5, -5, 0] }}
-          transition={{ repeat: 2, duration: 3 }}
-          className="text-6xl"
-        >
-          🛡️
-        </motion.div>
+        مرّر الجهاز إلى
+      </div>
+      <div
+        className="h-display fade-up fade-up-1"
+        style={{
+          fontSize: 'var(--fs-display-xl)',
+          fontWeight: 800,
+          color: 'var(--gold-bright)',
+          textAlign: 'center',
+          lineHeight: 1.1,
+          wordBreak: 'break-word',
+          maxWidth: '100%',
+        }}
+      >
+        {nextPlayerName}
+      </div>
 
-        {/* Instructions */}
-        <div className="space-y-3">
-          <p className="text-text-light/40 text-lg">مرر الجهاز إلى</p>
-          <p className="text-3xl font-black text-gold-accent">{nextPlayerName}</p>
-          <p className="text-text-light/30 text-sm">
-            تأكد أن لا أحد غيرك يرى الشاشة
-          </p>
-        </div>
+      <div className="fade-up fade-up-2 breathe">
+        <CardBack size="md" />
+      </div>
 
-        {/* Two-step confirmation to prevent accidental reveal */}
+      <div
+        className="fade-up fade-up-2"
+        style={{
+          fontFamily: 'var(--font-body)',
+          fontSize: 13,
+          color: 'var(--text-muted)',
+          maxWidth: 'min(420px, 100%)',
+          textAlign: 'center',
+          lineHeight: 1.7,
+        }}
+      >
+        تأكّد أنّ لا أحد غيرك يرى الشاشة
+      </div>
+
+      <div className="sticky-cta-mobile">
         {!confirmed ? (
-          <Button variant="ghost" size="lg" onClick={() => setConfirmed(true)}>
-            أنا {nextPlayerName} — الجهاز عندي
-          </Button>
-        ) : (
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
+          <button
+            className="btn btn-ghost btn-lg fade-up fade-up-3"
+            onClick={() => setConfirmed(true)}
           >
-            <Button variant="gold" size="lg" onClick={onReady}>
-              أنا مستعد — اعرض دوري
-            </Button>
-          </motion.div>
+            أنا {nextPlayerName} — الجهاز عندي
+          </button>
+        ) : (
+          <button className="btn btn-primary btn-lg fade-up" onClick={onReady}>
+            أنا مستعد — اعرض دوري
+          </button>
         )}
-      </motion.div>
-
-      {/* Warning text */}
-      <motion.p
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.5 }}
-        className="absolute bottom-6 text-text-light/15 text-xs text-center"
-      >
-        اللعب المحلي — الجهاز يُمرر بين اللاعبين
-      </motion.p>
-    </motion.div>
+      </div>
+    </main>
   );
 }

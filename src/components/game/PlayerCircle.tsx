@@ -1,6 +1,6 @@
 'use client';
 
-import { motion } from 'framer-motion';
+import Image from 'next/image';
 import { PublicPlayer } from '@/engine/types';
 
 interface PlayerCircleProps {
@@ -12,11 +12,20 @@ interface PlayerCircleProps {
   showVotes?: boolean;
   onPlayerClick?: (playerId: string) => void;
   selectablePlayers?: string[];
+  /** Legacy prop — kept for source compatibility, no longer used visually. */
   highlightColor?: 'green' | 'red' | 'gold';
+  /** Optional hint line shown below the ring when the parent is in pick mode. */
+  hint?: string;
 }
 
 /**
- * PlayerCircle — displays all players in a grid with role indicators.
+ * PlayerCircle — true circular arrangement with a center "طاولة السلطة" disk.
+ * Visual states:
+ *   - pickable  → bright gold ring + pulsing glow + pointer cursor
+ *   - president → gold-bright ring + "الرئيس" badge (the nominator)
+ *   - chancellor → crimson ring + "المجلس" badge
+ *   - ineligible → striped bg + grayscale + 🚫 badge + "غير مؤهّل" label
+ *   - dead → strikethrough name, heavy fade, 💀 tint
  */
 export function PlayerCircle({
   players,
@@ -27,80 +36,331 @@ export function PlayerCircle({
   showVotes = false,
   onPlayerClick,
   selectablePlayers,
-  highlightColor = 'gold',
+  hint,
 }: PlayerCircleProps) {
-  const highlightColors = {
-    green: 'border-revolution-accent bg-revolution-primary/20 hover:bg-revolution-primary/30',
-    red: 'border-regime-accent bg-regime-primary/20 hover:bg-regime-primary/30',
-    gold: 'border-gold-accent bg-gold-accent/10 hover:bg-gold-accent/20',
-  };
+  const n = players.length;
+  const size = 440;
+  const center = size / 2;
+  const radius = 170;
+  const seat = 88;
+
+  // Distinguish the "pick a player" mode: whether a selectablePlayers array was passed.
+  const pickMode = Array.isArray(selectablePlayers);
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 w-full">
-      {players.map((player, i) => {
-        const isPresident = player.id === presidentId;
-        const isCouncil = player.id === councilCandidateId;
-        const isMe = player.id === myPlayerId;
-        const isSelectable = selectablePlayers?.includes(player.id);
-        const vote = showVotes && votes ? votes[player.id] : undefined;
-
-        return (
-          <motion.button
-            key={player.id}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.05 }}
-            onClick={isSelectable ? () => onPlayerClick?.(player.id) : undefined}
-            disabled={!isSelectable}
-            className={`relative py-3 px-3 rounded-xl text-sm flex items-center gap-2
-                        transition-all duration-200
-              ${!player.isAlive
-                ? 'opacity-25 bg-white/3 border border-white/5'
-                : isSelectable
-                  ? `border-2 ${highlightColors[highlightColor]} cursor-pointer`
-                  : isPresident
-                    ? 'border border-gold-accent/50 bg-gold-accent/10'
-                    : isCouncil
-                      ? 'border border-revolution-primary/50 bg-revolution-primary/10'
-                      : 'border border-white/8 bg-white/5'
-              }`}
+    <div style={{ width: '100%', maxWidth: 'var(--circle-canvas)', margin: '0 auto' }}>
+      <div
+        style={{
+          position: 'relative',
+          width: '100%',
+          aspectRatio: '1 / 1',
+        }}
+      >
+        {/* Center — طاولة السلطة */}
+        <div
+          style={{
+            position: 'absolute',
+            top: '50%',
+            left: '50%',
+            transform: 'translate(-50%, -50%)',
+            width: '38%',
+            aspectRatio: '1 / 1',
+            borderRadius: '50%',
+            background: 'radial-gradient(circle at 40% 30%, #1e2a5c 0%, #0a0e1f 75%)',
+            border: '1px solid var(--border-gold)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexDirection: 'column',
+            gap: 4,
+            boxShadow: '0 0 40px rgba(212,168,67,0.22), inset 0 0 40px rgba(0,0,0,0.6)',
+          }}
+        >
+          <div
+            style={{
+              width: '44%',
+              aspectRatio: '1 / 1',
+              borderRadius: '50%',
+              overflow: 'hidden',
+              border: '1px solid rgba(212,168,67,0.5)',
+              boxShadow: '0 0 20px rgba(212,168,67,0.3)',
+              position: 'relative',
+            }}
           >
-            {/* Role badge */}
-            <div className="flex-shrink-0">
-              {isPresident && <span className="text-lg" role="img" aria-label="الرئيس" title="الرئيس">👑</span>}
-              {isCouncil && !isPresident && <span className="text-lg" role="img" aria-label="رئيس المجلس" title="رئيس المجلس">⚖️</span>}
-              {!isPresident && !isCouncil && player.isAlive && (
-                <span className="w-6 h-6 rounded-full bg-white/10 flex items-center justify-center text-xs text-text-light/40">
-                  {i + 1}
-                </span>
-              )}
-              {!player.isAlive && <span className="text-lg" role="img" aria-label="معتقل">💀</span>}
-            </div>
+            <Image src="/assets/hidden-lion.png" alt="" fill sizes="80px" style={{ objectFit: 'cover' }} />
+          </div>
+          <div
+            className="h-display"
+            style={{ fontSize: 13, letterSpacing: '0.22em', color: 'var(--gold-bright)', marginTop: 4 }}
+          >
+            طاولة السلطة
+          </div>
+        </div>
 
-            {/* Name */}
-            <span className={`truncate ${isMe ? 'text-gold-accent font-bold' : ''} ${!player.isAlive ? 'line-through' : ''}`}>
-              {player.name}
-              {isMe && ' (أنت)'}
-            </span>
+        {players.map((p, i) => {
+          const angle = (i / n) * Math.PI * 2 - Math.PI / 2;
+          const x = center + Math.cos(angle) * radius - seat / 2;
+          const y = center + Math.sin(angle) * radius - seat / 2;
 
-            {/* Vote indicator */}
-            {vote && (
-              <motion.span
-                initial={{ scale: 0, rotate: -90 }}
-                animate={{ scale: 1, rotate: 0 }}
-                transition={{ type: 'spring', stiffness: 300 }}
-                className={`absolute -top-1 -right-1 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold
-                  ${vote === 'approve'
-                    ? 'bg-revolution-primary text-white'
-                    : 'bg-regime-primary text-white'
-                  }`}
+          const isPres = p.id === presidentId;
+          const isChan = p.id === councilCandidateId;
+          const isMe = p.id === myPlayerId;
+          const isSelectable = selectablePlayers?.includes(p.id) ?? false;
+          // Alive, not currently holding a role, but also not in the pick list → ineligible for this action.
+          const isIneligible = pickMode && !isSelectable && !isPres && !isChan && p.isAlive;
+          const canClick = !!onPlayerClick && isSelectable && p.isAlive;
+          const vote = showVotes && votes ? votes[p.id] : undefined;
+
+          // Pick visual bucket.
+          const bg = !p.isAlive
+            ? 'repeating-linear-gradient(45deg, rgba(255,255,255,0.04) 0 4px, rgba(255,255,255,0.08) 4px 8px)'
+            : isIneligible
+              ? 'repeating-linear-gradient(-45deg, #1a1d2e 0 5px, #141727 5px 10px)'
+              : 'linear-gradient(160deg, #1a2040, #0e142e)';
+
+          const ringColor = isPres
+            ? 'var(--gold-bright)'
+            : isChan
+              ? 'var(--regime)'
+              : isSelectable
+                ? 'var(--gold-bright)'
+                : isIneligible
+                  ? 'rgba(255,255,255,0.1)'
+                  : 'var(--border-subtle)';
+
+          const ringWidth = isSelectable ? 3 : 2;
+
+          const ringGlow = isPres
+            ? '0 0 24px rgba(244,201,100,0.55)'
+            : isChan
+              ? '0 0 24px rgba(192,57,43,0.5)'
+              : isSelectable
+                ? '0 0 24px rgba(244,201,100,0.7)'
+                : isIneligible
+                  ? 'none'
+                  : '0 6px 18px rgba(0,0,0,0.45)';
+
+          const opacity = !p.isAlive ? 0.3 : isIneligible ? 0.45 : 1;
+          const filter = isIneligible ? 'grayscale(0.85)' : 'none';
+
+          return (
+            <button
+              key={p.id}
+              onClick={canClick ? () => onPlayerClick!(p.id) : undefined}
+              disabled={!canClick}
+              title={
+                isIneligible
+                  ? 'غير مؤهّل لهذه الجولة'
+                  : !p.isAlive
+                    ? 'مُعتقَل'
+                    : canClick
+                      ? `رشّح ${p.name}`
+                      : undefined
+              }
+              className={isSelectable ? 'pulse-glow' : undefined}
+              style={{
+                position: 'absolute',
+                left: `${(x / size) * 100}%`,
+                top: `${(y / size) * 100}%`,
+                width: `${(seat / size) * 100}%`,
+                aspectRatio: '1 / 1',
+                borderRadius: '50%',
+                background: bg,
+                border: `${ringWidth}px solid ${ringColor}`,
+                boxShadow: ringGlow,
+                cursor: canClick ? 'pointer' : 'not-allowed',
+                opacity,
+                filter,
+                transition: 'all 0.2s cubic-bezier(.2,.8,.2,1)',
+                transform: isSelectable ? 'scale(1.05)' : 'none',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontFamily: 'var(--font-display)',
+                color: 'var(--text)',
+                padding: 6,
+                fontWeight: 700,
+                // Remove default button chrome
+                appearance: 'none',
+              }}
+            >
+              <div
+                style={{
+                  fontSize: 'clamp(11px, 3.2vw, 14px)',
+                  lineHeight: 1.1,
+                  textAlign: 'center',
+                  textDecoration: !p.isAlive ? 'line-through' : 'none',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                  maxWidth: '100%',
+                  padding: '0 4px',
+                }}
               >
-                {vote === 'approve' ? '✓' : '✗'}
-              </motion.span>
-            )}
-          </motion.button>
-        );
-      })}
+                {p.name}
+                {isMe && (
+                  <span style={{ fontSize: 9, color: 'var(--gold-bright)', marginInlineStart: 4, fontWeight: 500 }}>
+                    (أنت)
+                  </span>
+                )}
+              </div>
+              {(isPres || isChan) && (
+                <div
+                  style={{
+                    fontSize: 9,
+                    fontFamily: 'var(--font-body)',
+                    letterSpacing: '0.08em',
+                    marginTop: 3,
+                    color: isPres ? 'var(--gold-bright)' : '#f3b5af',
+                  }}
+                >
+                  {isPres ? 'الرئيس' : 'المجلس'}
+                </div>
+              )}
+              {isIneligible && (
+                <div
+                  style={{
+                    fontSize: 9,
+                    fontFamily: 'var(--font-body)',
+                    color: 'rgba(255,255,255,0.6)',
+                    marginTop: 3,
+                    letterSpacing: '0.05em',
+                  }}
+                >
+                  غير مؤهّل
+                </div>
+              )}
+
+              {/* Ineligible stamp */}
+              {isIneligible && (
+                <div
+                  style={{
+                    position: 'absolute',
+                    top: -8,
+                    insetInlineEnd: -6,
+                    width: 26,
+                    height: 26,
+                    borderRadius: '50%',
+                    background: 'rgba(10,14,31,0.92)',
+                    border: '1.5px solid rgba(192,57,43,0.7)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: 13,
+                    color: 'var(--regime)',
+                  }}
+                >
+                  ✕
+                </div>
+              )}
+
+              {/* Vote chip */}
+              {vote && (
+                <div
+                  style={{
+                    position: 'absolute',
+                    top: -6,
+                    insetInlineEnd: -6,
+                    width: 24,
+                    height: 24,
+                    borderRadius: '50%',
+                    background: vote === 'approve' ? 'var(--revolution)' : 'var(--regime)',
+                    color: '#fff',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: 12,
+                    fontWeight: 800,
+                    border: '2px solid var(--bg-0)',
+                  }}
+                >
+                  {vote === 'approve' ? '✓' : '✗'}
+                </div>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Legend / hint */}
+      {pickMode && (
+        <div
+          style={{
+            marginTop: 18,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: 10,
+          }}
+        >
+          {hint && (
+            <div
+              style={{
+                fontFamily: 'var(--font-body)',
+                fontSize: 13,
+                color: 'var(--text-dim)',
+                textAlign: 'center',
+                maxWidth: 440,
+                lineHeight: 1.6,
+              }}
+            >
+              {hint}
+            </div>
+          )}
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: 8,
+              justifyContent: 'center',
+              fontFamily: 'var(--font-body)',
+              fontSize: 11,
+              color: 'var(--text-muted)',
+            }}
+          >
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                padding: '3px 10px',
+                borderRadius: 999,
+                border: '1.5px solid var(--gold-bright)',
+                background: 'rgba(244,201,100,0.08)',
+                color: 'var(--gold-bright)',
+              }}
+            >
+              <span
+                style={{
+                  width: 8,
+                  height: 8,
+                  borderRadius: '50%',
+                  background: 'var(--gold-bright)',
+                  boxShadow: '0 0 8px var(--gold-bright)',
+                }}
+              />
+              اضغط للاختيار
+            </span>
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                padding: '3px 10px',
+                borderRadius: 999,
+                border: '1px solid rgba(255,255,255,0.12)',
+                background:
+                  'repeating-linear-gradient(-45deg, rgba(26,29,46,0.9) 0 4px, rgba(20,23,39,0.9) 4px 8px)',
+                color: 'var(--text-muted)',
+              }}
+            >
+              <span style={{ color: 'var(--regime)', fontWeight: 800 }}>✕</span>
+              غير مؤهّل
+            </span>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

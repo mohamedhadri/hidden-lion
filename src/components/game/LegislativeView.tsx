@@ -1,88 +1,77 @@
 'use client';
 
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { CardType } from '@/engine/types';
-import { LawCard } from '@/components/ui/Card';
-import { Button } from '@/components/ui/Button';
-import { ANIMATION_DURATIONS } from '@/lib/constants';
+import { PolicyCard } from './PolicyCard';
 
 interface PresidentViewProps {
   cards: CardType[];
   onDiscard: (cardIndex: number) => void;
 }
 
-/**
- * PresidentLegislativeView — President sees 3 cards and discards 1.
- */
 export function PresidentLegislativeView({ cards, onDiscard }: PresidentViewProps) {
-  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
-  const [confirmed, setConfirmed] = useState(false);
-
-  const handleConfirm = () => {
-    if (selectedIndex === null) return;
-    setConfirmed(true);
-    setTimeout(() => onDiscard(selectedIndex), ANIMATION_DURATIONS.cardFlip);
-  };
+  const [selected, setSelected] = useState<number | null>(null);
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="w-full text-center space-y-6"
+    <div
+      className="fade-up"
+      style={{
+        width: '100%',
+        textAlign: 'center',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 20,
+        alignItems: 'center',
+      }}
     >
-      <div>
-        <h3 className="text-xl font-bold text-gold-accent mb-1">الجلسة التشريعية</h3>
-        <p className="text-sm text-text-light/40">
-          اختر مشروعاً <span className="text-regime-accent">للإهمال</span> ومرر الباقي لرئيس المجلس
-        </p>
+      <div className="eyebrow">الجلسة التشريعية</div>
+      <div className="h-display" style={{ fontSize: 'var(--fs-display-md)', fontWeight: 700 }}>
+        أنت الرئيس — استبعد بطاقة
+      </div>
+      <div
+        style={{
+          fontFamily: 'var(--font-body)',
+          fontSize: 14,
+          color: 'var(--text-muted)',
+          maxWidth: 540,
+          lineHeight: 1.7,
+        }}
+      >
+        اختر بطاقة للاستبعاد. سيتم تمرير البطاقتين المتبقيتين إلى رئيس المجلس.
       </div>
 
-      {/* Cards */}
-      <div className="flex gap-4 justify-center">
-        {cards.map((card, i) => (
-          <motion.div
+      <div
+        style={{
+          display: 'flex',
+          gap: 'clamp(8px, 2vw, 12px)',
+          marginTop: 10,
+          flexWrap: 'wrap',
+          justifyContent: 'center',
+          width: '100%',
+          maxWidth: 700,
+        }}
+      >
+        {cards.map((c, i) => (
+          <PolicyCard
             key={i}
-            initial={{ opacity: 0, y: 30, rotateY: 180 }}
-            animate={{ opacity: 1, y: 0, rotateY: 0 }}
-            transition={{ delay: 0.3 + i * 0.2, duration: 0.5 }}
-          >
-            <LawCard
-              type={card}
-              size="lg"
-              selected={selectedIndex === i}
-              onClick={confirmed ? undefined : () => setSelectedIndex(i)}
-            />
-          </motion.div>
+            type={c}
+            size="md"
+            perRow={cards.length}
+            selected={selected === i}
+            onClick={() => setSelected(i)}
+          />
         ))}
       </div>
 
-      {/* Selection indicator */}
-      {selectedIndex !== null && !confirmed && (
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="space-y-3"
-        >
-          <p className="text-sm text-regime-accent">
-            سيتم إهمال: {cards[selectedIndex] === CardType.PEOPLES_DEMAND ? 'مطلب شعبي' : 'إجراء قمعي'}
-          </p>
-          <Button variant="regime" onClick={handleConfirm}>
-            تأكيد الإهمال
-          </Button>
-        </motion.div>
-      )}
-
-      {confirmed && (
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="text-text-light/40"
-        >
-          جاري تمرير المشاريع لرئيس المجلس...
-        </motion.p>
-      )}
-    </motion.div>
+      <button
+        className="btn btn-regime"
+        disabled={selected === null}
+        onClick={() => selected !== null && onDiscard(selected)}
+        style={{ marginTop: 14 }}
+      >
+        {selected !== null ? 'استبعد البطاقة' : 'اختر بطاقة'}
+      </button>
+    </div>
   );
 }
 
@@ -93,107 +82,108 @@ interface CouncilViewProps {
   onVeto: () => void;
 }
 
-/**
- * CouncilLegislativeView — Council President sees 2 cards, discards 1 (or vetos).
- */
 export function CouncilLegislativeView({ cards, vetoUnlocked, onDiscard, onVeto }: CouncilViewProps) {
-  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
-  const [confirmed, setConfirmed] = useState(false);
+  const [selected, setSelected] = useState<number | null>(null);
 
-  const handleConfirm = () => {
-    if (selectedIndex === null) return;
-    setConfirmed(true);
-    setTimeout(() => onDiscard(selectedIndex), ANIMATION_DURATIONS.cardFlip);
-  };
-
-  // The enacted card is the one NOT selected
-  const enactedIndex = selectedIndex !== null ? (selectedIndex === 0 ? 1 : 0) : null;
+  // onDiscard receives the index of the card to DISCARD;
+  // the enacted card is the one NOT selected.
+  const enactedIndex = selected !== null ? (selected === 0 ? 1 : 0) : null;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="w-full text-center space-y-6"
+    <div
+      className="fade-up"
+      style={{
+        width: '100%',
+        textAlign: 'center',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 20,
+        alignItems: 'center',
+      }}
     >
-      <div>
-        <h3 className="text-xl font-bold text-gold-accent mb-1">الجلسة التشريعية</h3>
-        <p className="text-sm text-text-light/40">
-          اختر مشروعاً <span className="text-regime-accent">للإهمال</span> — الآخر سيُقرّ
-        </p>
+      <div className="eyebrow">الجلسة التشريعية</div>
+      <div className="h-display" style={{ fontSize: 'var(--fs-display-md)', fontWeight: 700 }}>
+        أنت رئيس المجلس — أقرّ بطاقة
+      </div>
+      <div
+        style={{
+          fontFamily: 'var(--font-body)',
+          fontSize: 14,
+          color: 'var(--text-muted)',
+          maxWidth: 540,
+          lineHeight: 1.7,
+        }}
+      >
+        اختر البطاقة التي تريد استبعادها — البطاقة الأخرى ستُقرّ كقانون.
       </div>
 
-      {/* Cards */}
-      <div className="flex gap-6 justify-center">
-        {cards.map((card, i) => (
-          <motion.div
+      <div
+        style={{
+          display: 'flex',
+          gap: 'clamp(8px, 2vw, 12px)',
+          marginTop: 10,
+          flexWrap: 'wrap',
+          justifyContent: 'center',
+          width: '100%',
+          maxWidth: 700,
+        }}
+      >
+        {cards.map((c, i) => (
+          <PolicyCard
             key={i}
-            initial={{ opacity: 0, x: i === 0 ? -30 : 30 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.3 + i * 0.2 }}
-          >
-            <LawCard
-              type={card}
-              size="lg"
-              selected={selectedIndex === i}
-              onClick={confirmed ? undefined : () => setSelectedIndex(i)}
-            />
-          </motion.div>
+            type={c}
+            size="md"
+            perRow={cards.length}
+            selected={selected === i}
+            onClick={() => setSelected(i)}
+          />
         ))}
       </div>
 
-      {/* Selection info */}
-      {selectedIndex !== null && !confirmed && enactedIndex !== null && (
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="space-y-3"
-        >
-          <p className="text-sm">
-            <span className="text-regime-accent">إهمال:</span>{' '}
-            {cards[selectedIndex] === CardType.PEOPLES_DEMAND ? 'مطلب شعبي' : 'إجراء قمعي'}
-            {' | '}
-            <span className="text-revolution-accent">إقرار:</span>{' '}
-            {cards[enactedIndex] === CardType.PEOPLES_DEMAND ? 'مطلب شعبي' : 'إجراء قمعي'}
-          </p>
-          <Button variant="gold" onClick={handleConfirm}>
-            تأكيد وإقرار
-          </Button>
-        </motion.div>
-      )}
-
-      {/* Veto option */}
-      {vetoUnlocked && !confirmed && (
-        <div className="pt-2 border-t border-white/10">
-          <Button variant="ghost" size="sm" onClick={onVeto}>
-            🛡️ استخدام حق النقض
-          </Button>
+      {selected !== null && enactedIndex !== null && (
+        <div style={{ fontSize: 13, color: 'var(--text-dim)' }}>
+          <span style={{ color: 'var(--regime)' }}>استبعاد:</span>{' '}
+          {cards[selected] === CardType.PEOPLES_DEMAND ? 'مطلب شعبي' : 'إجراء قمعي'}
+          {' · '}
+          <span style={{ color: 'var(--revolution)' }}>إقرار:</span>{' '}
+          {cards[enactedIndex] === CardType.PEOPLES_DEMAND ? 'مطلب شعبي' : 'إجراء قمعي'}
         </div>
       )}
-    </motion.div>
+
+      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
+        <button
+          className="btn btn-primary"
+          disabled={selected === null}
+          onClick={() => selected !== null && onDiscard(selected)}
+        >
+          أقرّ القانون
+        </button>
+        {vetoUnlocked && (
+          <button className="btn btn-ghost" onClick={onVeto}>
+            اقترح حق النقض
+          </button>
+        )}
+      </div>
+
+      {vetoUnlocked && (
+        <div style={{ fontSize: 12, color: 'var(--text-muted)', maxWidth: 480, lineHeight: 1.6 }}>
+          حق النقض متاح بعد ٥ إجراءات قمعية. يحتاج موافقة الرئيس.
+        </div>
+      )}
+    </div>
   );
 }
 
-/**
- * WaitingForLegislative — shown to other players during the legislative session.
- */
 export function WaitingForLegislative() {
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      className="text-center space-y-4 py-12"
-    >
-      <motion.div
-        animate={{ rotate: 360 }}
-        transition={{ repeat: Infinity, duration: 3, ease: 'linear' }}
-        className="text-4xl mx-auto w-fit"
+    <div style={{ textAlign: 'center', padding: '48px 0' }}>
+      <div className="eyebrow">الجلسة التشريعية</div>
+      <div
+        className="h-display pulse-glow"
+        style={{ fontSize: 24, marginTop: 14, color: 'var(--text-muted)' }}
       >
-        🏛️
-      </motion.div>
-      <p className="text-xl text-text-light/40">الجلسة التشريعية جارية...</p>
-      <p className="text-sm text-text-light/20">
-        الرئيس ورئيس المجلس يتخذان القرار
-      </p>
-    </motion.div>
+        الرئيس ورئيس المجلس يتخذان القرار...
+      </div>
+    </div>
   );
 }

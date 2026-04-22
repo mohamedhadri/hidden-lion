@@ -1,174 +1,423 @@
-"use client";
+'use client';
 
-import { motion } from "framer-motion";
-import Image from "next/image";
+import Image from 'next/image';
+import { DoubleChevron, WheatSprig } from '@/components/art/Icons';
 
 interface GameBoardProps {
   greenEnacted: number;
   redEnacted: number;
   electionTracker: number;
-  drawPileCount: number;
-  vetoUnlocked: boolean;
+  drawPileCount?: number;
+  vetoUnlocked?: boolean;
+  playerCount?: number;
 }
 
 /**
- * GameBoard — displays the two policy tracks and election tracker.
+ * GameBoard — two horizontal policy tracks + election tracker.
+ * Styled to evoke the "Syrian Youth Assembly" board art from the v2 prototype.
  */
-export function GameBoard({ greenEnacted, redEnacted, electionTracker, drawPileCount, vetoUnlocked }: GameBoardProps) {
+export function GameBoard({
+  greenEnacted,
+  redEnacted,
+  electionTracker,
+  playerCount = 8,
+}: GameBoardProps) {
   return (
-    <div className="w-full space-y-3">
-      {/* Revolution Track — مطالب شعبية */}
-      <div className="bg-revolution-dark/30 rounded-xl p-3 border border-revolution-primary/30">
-        <div className="flex items-center justify-between mb-2">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-full overflow-hidden">
-              <Image
-                src="/images/emblems/revolution-dove.png"
-                alt="ثورة"
-                width={20}
-                height={20}
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <span className="text-xs font-bold text-revolution-accent">مطالب شعبية</span>
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 'var(--gap-stack)',
+        width: '100%',
+        maxWidth: 1100,
+        margin: '0 auto',
+      }}
+    >
+      <PolicyTrack type="thawra" count={greenEnacted} total={5} playerCount={playerCount} />
+      <PolicyTrack type="nizam" count={redEnacted} total={6} playerCount={playerCount} />
+      <ElectionTracker value={electionTracker} />
+    </div>
+  );
+}
+
+function nizamPowerLegend(playerCount: number): { slot: number; label: string }[] {
+  const items: { slot: number; label: string }[] = [];
+  for (let i = 0; i < 6; i++) {
+    const label = nizamPowerAtSlot(playerCount, i);
+    if (label) items.push({ slot: i + 1, label });
+  }
+  return items;
+}
+
+function nizamPowerAtSlot(playerCount: number, slotIdx: number): string {
+  if (playerCount <= 6) {
+    return ['', '', 'فحص الكومة', 'اعتقال', 'اعتقال + فيتو', ''][slotIdx] || '';
+  }
+  if (playerCount <= 8) {
+    return ['', 'التحقّق', 'انتخاب خاص', 'اعتقال', 'اعتقال + فيتو', ''][slotIdx] || '';
+  }
+  return ['التحقّق', 'التحقّق', 'انتخاب خاص', 'اعتقال', 'اعتقال + فيتو', ''][slotIdx] || '';
+}
+
+interface PolicyTrackProps {
+  type: 'thawra' | 'nizam';
+  count: number;
+  total: number;
+  playerCount: number;
+}
+
+function PolicyTrack({ type, count, total, playerCount }: PolicyTrackProps) {
+  const isThawra = type === 'thawra';
+  const title = isThawra ? 'المسار الثوري' : 'المسار القمعي';
+  const subtitle = isThawra ? 'مطالب شعبيّة — ٥ تُنهي النزاع' : 'إجراءات النظام — ٦ تعيد الديكتاتورية';
+  const accent = isThawra ? 'var(--revolution)' : 'var(--regime)';
+  const glow = isThawra ? 'var(--revolution-glow)' : 'var(--regime-glow)';
+  const boardBg = isThawra ? '#2f6f51' : '#b13b35';
+  const boardBgDark = isThawra ? '#1e4a37' : '#791f1f';
+  const legend = !isThawra ? nizamPowerLegend(playerCount) : [];
+
+  return (
+    <div
+      style={{
+        position: 'relative',
+        background: 'linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.05))',
+        border: '1px solid var(--border-subtle)',
+        borderRadius: 'var(--r-card)',
+        padding: 'var(--pad-card)',
+        boxShadow: `var(--shadow-md), 0 0 32px ${glow}`,
+      }}
+    >
+      {/* Header */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'baseline',
+          justifyContent: 'space-between',
+          marginBottom: 12,
+          gap: 12,
+          flexWrap: 'wrap',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
+          <div className="h-display" style={{ fontSize: 'var(--board-title-fs)', fontWeight: 800, color: 'var(--text)' }}>
+            {title}
           </div>
-          <span className="text-xs text-revolution-accent/50">5 للفوز</span>
+          <div
+            style={{
+              fontFamily: 'var(--font-body)',
+              fontSize: 'var(--board-subtitle-fs)',
+              color: 'var(--text-muted)',
+              letterSpacing: '0.05em',
+            }}
+          >
+            — {subtitle}
+          </div>
         </div>
-        <div className="flex gap-2">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <motion.div
-              key={`green-${i}`}
-              initial={false}
-              animate={
-                i < greenEnacted
-                  ? {
-                      scale: [1, 1.2, 1],
-                      backgroundColor: "rgba(26, 122, 92, 0.8)",
-                    }
-                  : {}
-              }
-              className={`flex-1 h-12 rounded-lg border-2 flex items-center justify-center
-                ${i < greenEnacted ? "border-revolution-accent bg-revolution-primary/80 glow-green" : "border-revolution-primary/20 bg-revolution-primary/5"}`}>
-              {i < greenEnacted && (
-                <motion.div
-                  initial={{ scale: 0, rotate: -180 }}
-                  animate={{ scale: 1, rotate: 0 }}
-                  className="w-7 h-7 rounded-full overflow-hidden">
-                  <Image
-                    src="/images/emblems/revolution-dove.png"
-                    alt="✓"
-                    width={28}
-                    height={28}
-                    className="w-full h-full object-cover"
-                  />
-                </motion.div>
-              )}
-            </motion.div>
-          ))}
+        <div className={`chip ${isThawra ? 'chip-revolution' : 'chip-regime'}`}>
+          {count} / {total}
         </div>
       </div>
 
-      {/* Election Tracker + Draw Pile */}
-      <div className="flex items-center justify-between px-2">
-        {/* Draw pile counter */}
-        <div className="flex items-center gap-1 text-xs text-text-light/30">
-          <span role="img" aria-label="كومة السحب">🃏</span>
-          <span>{drawPileCount}</span>
-        </div>
-
-        {/* Election failure tracker */}
-        <div className="flex items-center gap-2">
-          <span className="text-xs text-gold-accent/60">مؤشر الفوضى</span>
-          <div className="flex gap-1.5">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <motion.div
-                key={`tracker-${i}`}
-                animate={
-                  i < electionTracker
-                    ? {
-                        scale: [1, 1.3, 1],
-                        boxShadow: "0 0 12px rgba(212, 168, 67, 0.5)",
-                      }
-                    : {}
-                }
-                className={`w-5 h-5 rounded-full border-2 transition-all
-                  ${i < electionTracker ? "border-gold-accent bg-gold-accent" : "border-gold-accent/20 bg-transparent"}`}
-              />
-            ))}
+      {/* The board */}
+      <div
+        style={{
+          position: 'relative',
+          background: `linear-gradient(180deg, ${boardBg}, ${boardBgDark})`,
+          border: `4px solid ${boardBgDark}`,
+          borderRadius: 10,
+          padding: 'var(--board-track-pad-y) var(--board-track-pad-x)',
+          boxShadow: '0 10px 30px rgba(0,0,0,0.45), inset 0 0 0 2px rgba(255,255,255,0.08)',
+        }}
+      >
+        {/* Top strip */}
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            fontFamily: 'var(--font-display)',
+            fontSize: 13,
+            fontWeight: 700,
+            color: '#fff',
+            marginBottom: 10,
+            opacity: 0.92,
+            gap: 8,
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <DoubleChevron />
+            <span>كومة السحب</span>
           </div>
-          {electionTracker >= 2 && (
-            <motion.span
-              animate={{ opacity: [0.5, 1, 0.5] }}
-              transition={{ repeat: Infinity, duration: 0.8 }}
-              className="text-xs text-regime-accent">
-              ⚠️
-            </motion.span>
-          )}
-        </div>
-
-        {/* Veto status */}
-        <div className="text-xs">{vetoUnlocked ? <span className="text-gold-accent">🛡️ النقض مفعّل</span> : <span className="text-text-light/20">🔒 النقض</span>}</div>
-      </div>
-
-      {/* Regime Track — إجراءات قمعية */}
-      <div className="bg-regime-dark/30 rounded-xl p-3 border border-regime-primary/30">
-        <div className="flex items-center justify-between mb-2">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-full overflow-hidden">
-              <Image
-                src="/images/emblems/regime-skull.png"
-                alt="نظام"
-                width={20}
-                height={20}
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <span className="text-xs font-bold text-regime-accent">إجراءات قمعية</span>
+          <div
+            className="desktop-only"
+            style={{ fontFamily: 'var(--font-body)', fontSize: 10, letterSpacing: '0.3em', opacity: 0.75 }}
+          >
+            SYRIAN YOUTH ASSEMBLY
           </div>
-          <span className="text-xs text-regime-accent/50">6 لفوز النظام</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <span>كومة الإهمال</span>
+            <DoubleChevron flip />
+          </div>
         </div>
-        <div className="flex gap-2">
-          {Array.from({ length: 6 }).map((_, i) => {
-            // Show power icons on slots 3-5 (index 2-4)
-            const powerIcons: Record<number, { icon: string; label: string }> = {
-              2: { icon: "🔍", label: "التحقق من الولاء" },
-              3: { icon: "⚔️", label: "الاعتقال" },
-              4: { icon: "⚔️🛡️", label: "الاعتقال + حق النقض" },
-            };
+
+        {/* Slot track */}
+        <div
+          style={{
+            position: 'relative',
+            background: '#fff',
+            borderRadius: 6,
+            padding: 'var(--board-track-pad-y) var(--board-track-pad-x) calc(var(--board-track-pad-y) + 12px)',
+            display: 'flex',
+            flexDirection: 'row-reverse',
+            gap: 'var(--board-gap)',
+            alignItems: 'stretch',
+            minHeight: 'clamp(80px, 20vw, 130px)',
+            boxShadow: 'inset 0 2px 6px rgba(0,0,0,0.18)',
+          }}
+        >
+          <div
+            style={{
+              position: 'absolute',
+              inset: 8,
+              backgroundImage: `radial-gradient(${boardBg}33 1px, transparent 1px)`,
+              backgroundSize: '10px 10px',
+              borderRadius: 4,
+              pointerEvents: 'none',
+            }}
+          />
+
+          <div className="desktop-only" style={{ display: 'flex', alignItems: 'center' }}>
+            <WheatSprig color={boardBg} />
+          </div>
+
+          {Array.from({ length: total }).map((_, i) => {
+            const slotNumber = i + 1;
+            const isFilled = slotNumber <= count;
+            const isFinal = slotNumber === total;
+            const powerTxt = !isThawra ? nizamPowerAtSlot(playerCount, slotNumber - 1) : '';
 
             return (
-              <motion.div
-                key={`red-${i}`}
-                initial={false}
-                animate={
-                  i < redEnacted
-                    ? {
-                        scale: [1, 1.2, 1],
-                      }
-                    : {}
-                }
-                className={`flex-1 h-12 rounded-lg border-2 flex flex-col items-center justify-center relative
-                  ${i < redEnacted ? "border-regime-accent bg-regime-primary/80 glow-red" : "border-regime-primary/20 bg-regime-primary/5"}`}>
-                {i < redEnacted ? (
-                  <motion.div
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    className="w-7 h-7 rounded-full overflow-hidden">
-                    <Image
-                      src="/images/emblems/regime-skull.png"
-                      alt="✗"
-                      width={28}
-                      height={28}
-                      className="w-full h-full object-cover"
-                    />
-                  </motion.div>
-                ) : powerIcons[i] ? (
-                  <span className="text-[10px] opacity-30" role="img" aria-label={powerIcons[i].label}>{powerIcons[i].icon}</span>
-                ) : null}
-              </motion.div>
+              <div
+                key={i}
+                style={{
+                  flex: 1,
+                  minWidth: 0,
+                  position: 'relative',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                {isFilled ? (
+                  <div
+                    className="fade-up"
+                    style={{
+                      width: '88%',
+                      aspectRatio: '3/4',
+                      borderRadius: 6,
+                      overflow: 'hidden',
+                      boxShadow: `0 8px 20px rgba(0,0,0,0.4), 0 0 16px ${glow}`,
+                      border: `2px solid ${boardBgDark}`,
+                      position: 'relative',
+                    }}
+                  >
+                    {isThawra ? (
+                      <Image
+                        src="/assets/card-thawra.png"
+                        alt=""
+                        fill
+                        sizes="120px"
+                        style={{ objectFit: 'cover' }}
+                      />
+                    ) : (
+                      // Nizam PNG is stored landscape; swap dimensions and
+                      // rotate 90° to stand it upright inside the portrait slot.
+                      <div
+                        style={{
+                          position: 'absolute',
+                          width: '133%',
+                          height: '75%',
+                          left: '50%',
+                          top: '50%',
+                          transform: 'translate(-50%, -50%) rotate(90deg)',
+                        }}
+                      >
+                        <Image
+                          src="/assets/card-nizam.png"
+                          alt=""
+                          fill
+                          sizes="120px"
+                          style={{ objectFit: 'cover' }}
+                        />
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div
+                    style={{
+                      width: 'var(--board-slot)',
+                      height: 'var(--board-slot)',
+                      maxWidth: '100%',
+                      borderRadius: '50%',
+                      border: `2px solid ${boardBgDark}`,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontFamily: 'var(--font-display)',
+                      fontSize: 'var(--board-font)',
+                      fontWeight: 800,
+                      color: boardBgDark,
+                      boxShadow: isFinal ? `0 0 0 3px ${accent}55` : 'none',
+                      position: 'relative',
+                    }}
+                  >
+                    {slotNumber}
+                    {isFinal && (
+                      <div
+                        style={{
+                          position: 'absolute',
+                          top: -10,
+                          left: '50%',
+                          transform: 'translateX(-50%)',
+                          fontFamily: 'var(--font-display)',
+                          fontSize: 9,
+                          color: isThawra ? '#0d4030' : '#5a1616',
+                          background: '#fff',
+                          padding: '1px 6px',
+                          borderRadius: 99,
+                          whiteSpace: 'nowrap',
+                          border: `1px solid ${boardBgDark}`,
+                          fontWeight: 800,
+                        }}
+                      >
+                        {isThawra ? 'النصر' : 'الديكتاتورية'}
+                      </div>
+                    )}
+                    {powerTxt && (
+                      <div
+                        className="desktop-only"
+                        style={{
+                          position: 'absolute',
+                          bottom: -22,
+                          left: '50%',
+                          transform: 'translateX(-50%)',
+                          fontFamily: 'var(--font-body)',
+                          fontSize: 9,
+                          color: boardBgDark,
+                          whiteSpace: 'nowrap',
+                          fontWeight: 600,
+                        }}
+                      >
+                        {powerTxt}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
             );
           })}
+
+          <div className="desktop-only" style={{ display: 'flex', alignItems: 'center' }}>
+            <WheatSprig color={boardBg} />
+          </div>
         </div>
+
+        {/* Mobile-only power legend (nizam track) */}
+        {!isThawra && legend.length > 0 && (
+          <div
+            className="mobile-only"
+            style={{
+              marginTop: 10,
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: 6,
+              justifyContent: 'center',
+              fontFamily: 'var(--font-body)',
+              fontSize: 10,
+              color: '#fff',
+              opacity: 0.92,
+            }}
+          >
+            {legend.map(({ slot, label }) => (
+              <span
+                key={slot}
+                style={{
+                  padding: '3px 8px',
+                  borderRadius: 99,
+                  background: 'rgba(0,0,0,0.25)',
+                  border: '1px solid rgba(255,255,255,0.18)',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {slot} · {label}
+              </span>
+            ))}
+          </div>
+        )}
+
+        {/* Bottom nameplate */}
+        <div
+          className="desktop-only"
+          style={{
+            marginTop: 10,
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            gap: 10,
+            fontFamily: 'var(--font-display)',
+            fontSize: 12,
+            fontWeight: 700,
+            color: '#fff',
+            opacity: 0.88,
+            letterSpacing: '0.06em',
+          }}
+        >
+          <DoubleChevron />
+          <span>{isThawra ? 'الجمعيّة الشعبيّة — إثبات الوعي' : 'مجلس الشعب — قمع المعارضة'}</span>
+          <DoubleChevron flip />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ElectionTracker({ value }: { value: number }) {
+  return (
+    <div
+      className="surface"
+      style={{
+        padding: 'var(--pad-card)',
+        display: 'flex',
+        alignItems: 'center',
+        gap: 14,
+      }}
+    >
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div className="eyebrow">مؤشّر الفوضى</div>
+        <div className="h-display" style={{ fontSize: 'var(--board-title-fs)', marginTop: 2, color: 'var(--text)' }}>
+          {value < 3 ? `${3 - value} جولات قبل الفوضى` : 'الفوضى مشتعلة!'}
+        </div>
+      </div>
+      <div style={{ display: 'flex', gap: 8 }}>
+        {[0, 1, 2].map((i) => {
+          const on = i < value;
+          return (
+            <div
+              key={i}
+              style={{
+                width: 26,
+                height: 26,
+                borderRadius: '50%',
+                border: on ? 'none' : '1.5px solid var(--border-strong)',
+                background: on
+                  ? 'radial-gradient(circle at 35% 35%, #ff6a5c, var(--regime) 60%, var(--regime-dark) 100%)'
+                  : 'rgba(255,255,255,0.03)',
+                boxShadow: on ? '0 0 16px var(--regime-glow)' : 'none',
+                transition: 'all 0.3s',
+              }}
+            />
+          );
+        })}
       </div>
     </div>
   );

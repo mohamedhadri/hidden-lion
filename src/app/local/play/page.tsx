@@ -46,6 +46,26 @@ export default function LocalPlayPage() {
     setInitialized(true);
   }, [initialized, router, game]);
 
+  // Scroll to top when the phase changes so the new UI is fully visible on mobile.
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, [game.gameState?.phase, game.currentPlayerId, game.showPassScreen]);
+
+  // Guard against accidental mid-game reload on mobile (mis-swipe).
+  useEffect(() => {
+    const phase = game.gameState?.phase;
+    const active = phase && phase !== GamePhase.LOBBY && phase !== GamePhase.GAME_OVER;
+    if (!active) return;
+    const handler = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', handler);
+    return () => window.removeEventListener('beforeunload', handler);
+  }, [game.gameState?.phase]);
+
   const gs = game.gameState;
   if (!gs) return null;
 
@@ -202,7 +222,13 @@ export default function LocalPlayPage() {
   }
 
   return (
-    <main className="flex-1 flex flex-col p-4 max-w-2xl mx-auto w-full">
+    <main
+      className="flex-1 flex flex-col max-w-2xl mx-auto w-full"
+      style={{
+        padding: 'var(--pad-screen)',
+        paddingBottom: 'max(var(--pad-screen), env(safe-area-inset-bottom))',
+      }}
+    >
       {/* Local mode indicator */}
       <div className="text-center mb-2">
         <span className="text-xs bg-gold-accent/10 text-gold-accent px-3 py-1 rounded-full">
@@ -217,6 +243,7 @@ export default function LocalPlayPage() {
         electionTracker={gs.electionTracker}
         drawPileCount={gs.drawPileCount}
         vetoUnlocked={gs.vetoUnlocked}
+        playerCount={gs.playerCount}
       />
 
       {/* Phase banner */}
@@ -228,16 +255,6 @@ export default function LocalPlayPage() {
             {candidate && <> | المجلس: <span className="text-revolution-accent">⚖️ {candidate.name}</span></>}
           </p>
         )}
-      </div>
-
-      {/* Player list */}
-      <div className="mb-4">
-        <PlayerCircle
-          players={gs.players}
-          presidentId={gs.presidentId}
-          councilCandidateId={gs.councilCandidateId}
-          myPlayerId={game.currentPlayerId}
-        />
       </div>
 
       {/* Phase UI */}
@@ -256,7 +273,7 @@ export default function LocalPlayPage() {
                   && (gs.playerCount <= 5 || p.id !== gs.prevPresidentId))
                 .map(p => p.id)}
               onPlayerClick={(id) => game.nominateCouncil(id)}
-              highlightColor="green"
+              hint="اللاعبون المُضيئون فقط قابلون للترشيح. الرئيس السابق ورئيس المجلس السابق غير مؤهّلين هذه الجولة."
             />
           </div>
         )}

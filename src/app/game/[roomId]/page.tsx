@@ -45,6 +45,8 @@ export default function GamePage() {
   const engineRef = useRef<GameEngine | null>(null);
   const hostRef = useRef<PeerHost | null>(null);
   const clientRef = useRef<PeerClient | null>(null);
+  const playersRef = useRef<{ id: string; name: string }[]>([]);
+  useEffect(() => { playersRef.current = players; }, [players]);
 
   // ==========================================
   // HOST LOGIC
@@ -167,13 +169,13 @@ export default function GamePage() {
         break;
       case 'chat-message':
         hostRef.current?.broadcast({
-          type: 'chat', playerId, name: players.find(p => p.id === playerId)?.name || '', message: msg.message,
+          type: 'chat', playerId, name: playersRef.current.find(p => p.id === playerId)?.name || '', message: msg.message,
         });
         break;
     }
 
     broadcastGameState();
-  }, [broadcastGameState, players]);
+  }, [broadcastGameState]);
 
   // Initialize host
   useEffect(() => {
@@ -197,7 +199,11 @@ export default function GamePage() {
 
     hostRef.current = host;
     host.create().catch(() => {});
-    return () => { host.destroy(); };
+    return () => {
+      host.destroy();
+      hostRef.current = null;
+      engineRef.current = null;
+    };
   }, [isHost, playerName, broadcastGameState, handleHostMessage]);
 
   // ==========================================
@@ -228,7 +234,10 @@ export default function GamePage() {
 
     clientRef.current = client;
     client.connect(joinCode, playerName).catch(() => {});
-    return () => { client.disconnect(); };
+    return () => {
+      client.disconnect();
+      clientRef.current = null;
+    };
   }, [isHost, joinCode, playerName]);
 
   // ==========================================
@@ -339,7 +348,13 @@ export default function GamePage() {
   const isCouncil = myPlayerId === gameState.councilCandidateId;
 
   return (
-    <main className="flex-1 flex flex-col p-4 max-w-2xl mx-auto w-full">
+    <main
+      className="flex-1 flex flex-col max-w-2xl mx-auto w-full"
+      style={{
+        padding: 'var(--pad-screen)',
+        paddingBottom: 'max(var(--pad-screen), env(safe-area-inset-bottom))',
+      }}
+    >
       {/* Game Board */}
       <GameBoard
         greenEnacted={gameState.greenEnacted}
@@ -347,6 +362,7 @@ export default function GamePage() {
         electionTracker={gameState.electionTracker}
         drawPileCount={gameState.drawPileCount}
         vetoUnlocked={gameState.vetoUnlocked}
+        playerCount={gameState.playerCount}
       />
 
       {/* Phase banner */}
@@ -358,18 +374,6 @@ export default function GamePage() {
             {candidate && <> | المجلس: <span className="text-revolution-accent">⚖️ {candidate.name}</span></>}
           </p>
         )}
-      </div>
-
-      {/* Player list */}
-      <div className="mb-4">
-        <PlayerCircle
-          players={gameState.players}
-          presidentId={gameState.presidentId}
-          councilCandidateId={gameState.councilCandidateId}
-          myPlayerId={myPlayerId}
-          votes={gameState.votes}
-          showVotes={gameState.phase !== GamePhase.ELECTION_VOTING}
-        />
       </div>
 
       {/* Phase-specific UI */}
@@ -389,7 +393,7 @@ export default function GamePage() {
                     && (gameState.playerCount <= 5 || p.id !== gameState.prevPresidentId))
                   .map(p => p.id)}
                 onPlayerClick={(id) => sendAction({ type: 'nominate-council', targetId: id })}
-                highlightColor="green"
+                hint="اللاعبون المُضيئون فقط قابلون للترشيح. الرئيس السابق ورئيس المجلس السابق غير مؤهّلين هذه الجولة."
               />
             </div>
           ) : (

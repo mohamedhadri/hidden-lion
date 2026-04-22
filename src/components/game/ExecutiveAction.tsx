@@ -1,14 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import Image from 'next/image';
 import { ExecutivePower, PublicPlayer, Party, CardType } from '@/engine/types';
-import { POWER_NAMES, PARTY_NAMES } from '@/lib/constants';
-import { getPartyEmblem } from '@/lib/assets';
 import { PlayerCircle } from './PlayerCircle';
-import { LawCard } from '@/components/ui/Card';
-import { Button } from '@/components/ui/Button';
+import { PolicyCard } from './PolicyCard';
+import { AffiliationCard } from './AffiliationCard';
+import { HiddenEye, ChamberIcon, ScrollIcon, TargetIcon } from '@/components/art/Icons';
 
 interface ExecutiveActionProps {
   power: ExecutivePower;
@@ -24,9 +21,40 @@ interface ExecutiveActionProps {
   policyPeekCards?: CardType[];
 }
 
-/**
- * ExecutiveAction — UI for each presidential power.
- */
+type Meta = {
+  title: string;
+  desc: string;
+  Icon: React.ComponentType<{ size?: number; color?: string }>;
+  iconColor: string;
+};
+
+const META: Record<string, Meta> = {
+  [ExecutivePower.INVESTIGATE]: {
+    title: 'التحقّق من الولاء',
+    desc: 'اختر لاعبًا لترى انتماءه الحزبي (ثورة / نظام). يمكنك الصدق أو الكذب عمّا رأيت.',
+    Icon: HiddenEye,
+    iconColor: 'var(--gold)',
+  },
+  [ExecutivePower.SPECIAL_ELECTION]: {
+    title: 'انتخابات طارئة',
+    desc: 'اختر لاعبًا ليكون الرئيس التالي. بعد جولته تعود الرئاسة إلى ترتيبها الطبيعي.',
+    Icon: ChamberIcon,
+    iconColor: 'var(--gold)',
+  },
+  [ExecutivePower.POLICY_PEEK]: {
+    title: 'الاطلاع على الأجندة',
+    desc: 'اطّلع على البطاقات الثلاث التالية في كومة السحب بنفس الترتيب.',
+    Icon: ScrollIcon,
+    iconColor: 'var(--gold)',
+  },
+  [ExecutivePower.EXECUTION]: {
+    title: 'الاعتقال',
+    desc: 'اختر لاعبًا للاعتقال. إذا كان هو الأسد الخفي، يفوز الثوار فورًا. وإلا، يخرج من اللعبة.',
+    Icon: TargetIcon,
+    iconColor: 'var(--regime)',
+  },
+};
+
 export function ExecutiveAction({
   power,
   players,
@@ -40,236 +68,200 @@ export function ExecutiveAction({
   investigationResult,
   policyPeekCards,
 }: ExecutiveActionProps) {
-  const [confirmedTarget, setConfirmedTarget] = useState<string | null>(null);
+  const [target, setTarget] = useState<string | null>(null);
+  const [peekRevealed, setPeekRevealed] = useState(false);
 
-  const presidentName = players.find(p => p.id === presidentId)?.name || '';
+  const meta = META[power];
+  const presidentName = players.find((p) => p.id === presidentId)?.name ?? '';
 
-  // Non-president sees waiting screen
+  if (!meta) return null;
+
+  // Waiting view — non-president players watch the president act.
   if (!isPresident) {
     return (
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        className="text-center space-y-4 py-8"
-      >
-        <div className="text-4xl">
-          {power === ExecutivePower.INVESTIGATE && '🔍'}
-          {power === ExecutivePower.SPECIAL_ELECTION && '🗳️'}
-          {power === ExecutivePower.POLICY_PEEK && '👁️'}
-          {power === ExecutivePower.EXECUTION && '⚔️'}
-        </div>
-        <p className="text-xl text-gold-accent font-bold">{POWER_NAMES[power]}</p>
-        <p className="text-text-light/40">
-          الرئيس <span className="text-gold-accent">{presidentName}</span> يمارس صلاحياته...
-        </p>
-      </motion.div>
-    );
-  }
-
-  // INVESTIGATE LOYALTY
-  if (power === ExecutivePower.INVESTIGATE) {
-    const eligiblePlayers = players
-      .filter(p => p.isAlive && p.id !== myPlayerId)
-      .map(p => p.id);
-
-    if (investigationResult !== null && investigationResult !== undefined) {
-      return (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="text-center space-y-6"
+      <div style={{ textAlign: 'center', padding: 'clamp(24px, 8vw, 48px) var(--pad-screen)' }}>
+        <div className="eyebrow">الصلاحية الرئاسية</div>
+        <div
+          className="h-display"
+          style={{ fontSize: 'var(--fs-display-md)', fontWeight: 800, marginTop: 10 }}
         >
-          <p className="text-lg text-gold-accent font-bold">نتيجة التحقيق</p>
-          <motion.div
-            initial={{ scale: 0, rotateY: 180 }}
-            animate={{ scale: 1, rotateY: 0 }}
-            transition={{ type: 'spring', stiffness: 150 }}
-            className={`mx-auto w-48 py-6 rounded-2xl border-2
-              ${investigationResult === Party.REVOLUTION
-                ? 'border-revolution-primary bg-revolution-primary/20'
-                : 'border-regime-primary bg-regime-primary/20'
-              }`}
-          >
-            <div className="w-20 h-20 mx-auto mb-3 rounded-full overflow-hidden">
-              <Image
-                src={getPartyEmblem(investigationResult)}
-                alt={PARTY_NAMES[investigationResult]}
-                width={80}
-                height={80}
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <p className={`text-xl font-bold
-              ${investigationResult === Party.REVOLUTION ? 'text-revolution-accent' : 'text-regime-accent'}`}
-            >
-              {PARTY_NAMES[investigationResult]}
-            </p>
-          </motion.div>
-          <p className="text-xs text-text-light/30">
-            يمكنك إخبار الآخرين بما رأيت... أو الكذب
-          </p>
-        </motion.div>
-      );
-    }
-
-    return (
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="w-full space-y-6 text-center"
-      >
-        <div>
-          <p className="text-4xl mb-2">🔍</p>
-          <h3 className="text-xl font-bold text-gold-accent">التحقق من الولاء</h3>
-          <p className="text-sm text-text-light/40 mt-1">اختر لاعباً لتطلع على انتمائه الحزبي سراً</p>
+          {meta.title}
         </div>
-        <PlayerCircle
-          players={players}
-          presidentId={presidentId}
-          councilCandidateId={null}
-          myPlayerId={myPlayerId}
-          selectablePlayers={eligiblePlayers}
-          onPlayerClick={(id) => onInvestigate?.(id)}
-          highlightColor="gold"
-        />
-      </motion.div>
+        <div
+          className="pulse-glow"
+          style={{ color: 'var(--text-muted)', marginTop: 18, fontSize: 16 }}
+        >
+          الرئيس <span style={{ color: 'var(--gold-bright)' }}>{presidentName}</span> يمارس صلاحياته...
+        </div>
+      </div>
     );
   }
 
-  // SPECIAL ELECTION
-  if (power === ExecutivePower.SPECIAL_ELECTION) {
-    const eligiblePlayers = players
-      .filter(p => p.isAlive && p.id !== myPlayerId)
-      .map(p => p.id);
+  const Icon = meta.Icon;
 
-    return (
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="w-full space-y-6 text-center"
+  const Header = (
+    <div style={{ textAlign: 'center', marginBottom: 24 }}>
+      <div className="eyebrow">الصلاحية الرئاسية</div>
+      <div
+        className="h-display"
+        style={{ fontSize: 'var(--fs-display-lg)', fontWeight: 800, marginTop: 8 }}
       >
-        <div>
-          <p className="text-4xl mb-2">🗳️</p>
-          <h3 className="text-xl font-bold text-gold-accent">انتخابات طارئة</h3>
-          <p className="text-sm text-text-light/40 mt-1">اختر أي لاعب ليكون الرئيس القادم</p>
+        {meta.title}
+      </div>
+      <div style={{ display: 'flex', justifyContent: 'center', margin: '14px 0' }}>
+        <Icon size={56} color={meta.iconColor} />
+      </div>
+      <div
+        style={{
+          fontFamily: 'var(--font-body)',
+          fontSize: 15,
+          color: 'var(--text-muted)',
+          maxWidth: 'min(560px, 100%)',
+          margin: '0 auto',
+          lineHeight: 1.7,
+        }}
+      >
+        {meta.desc}
+      </div>
+    </div>
+  );
+
+  // INVESTIGATE — show reveal UI if we have a result.
+  if (power === ExecutivePower.INVESTIGATE && investigationResult !== undefined && investigationResult !== null) {
+    return (
+      <div
+        className="fade-up"
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: 20,
+          padding: 'clamp(16px, 4vw, 24px) var(--pad-screen)',
+        }}
+      >
+        <div className="eyebrow">نتيجة التحقيق</div>
+        <AffiliationCard party={investigationResult} size="md" />
+        <div
+          style={{
+            fontFamily: 'var(--font-body)',
+            fontSize: 13,
+            color: 'var(--text-muted)',
+            maxWidth: 'min(480px, 100%)',
+            textAlign: 'center',
+            lineHeight: 1.7,
+          }}
+        >
+          هذه المعلومة للرئيس فقط. يمكنك الكذب أو قول الحقيقة لبقية اللاعبين.
         </div>
-        <PlayerCircle
-          players={players}
-          presidentId={presidentId}
-          councilCandidateId={null}
-          myPlayerId={myPlayerId}
-          selectablePlayers={eligiblePlayers}
-          onPlayerClick={(id) => onSpecialElection?.(id)}
-          highlightColor="gold"
-        />
-      </motion.div>
+      </div>
     );
   }
 
-  // POLICY PEEK
+  // POLICY PEEK — reveal the next 3 cards.
   if (power === ExecutivePower.POLICY_PEEK) {
     if (policyPeekCards && policyPeekCards.length > 0) {
       return (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="text-center space-y-6"
-        >
-          <p className="text-lg text-gold-accent font-bold">أعلى 3 بطاقات في كومة السحب</p>
-          <div className="flex gap-4 justify-center">
-            {policyPeekCards.map((card, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 + i * 0.3 }}
-              >
-                <LawCard type={card} size="lg" />
-              </motion.div>
+        <div className="fade-up" style={{ padding: 'clamp(16px, 4vw, 24px) var(--pad-screen)' }}>
+          {Header}
+          <div
+            style={{
+              display: 'flex',
+              gap: 'clamp(8px, 2vw, 12px)',
+              justifyContent: 'center',
+              flexWrap: 'wrap',
+              width: '100%',
+              maxWidth: 700,
+              margin: '0 auto',
+            }}
+          >
+            {policyPeekCards.map((c, i) => (
+              <div key={i} style={{ position: 'relative', flexShrink: 0 }}>
+                <div
+                  style={{
+                    position: 'absolute',
+                    top: -20,
+                    left: '50%',
+                    transform: 'translateX(-50%)',
+                    fontFamily: 'var(--font-body)',
+                    fontSize: 11,
+                    color: 'var(--text-muted)',
+                    zIndex: 2,
+                  }}
+                >
+                  #{i + 1}
+                </div>
+                <PolicyCard type={c} size="md" perRow={policyPeekCards.length} />
+              </div>
             ))}
           </div>
-          <p className="text-xs text-text-light/30">
-            هذه المعلومة سرية — يمكنك مشاركتها أو إخفاءها
-          </p>
-        </motion.div>
+        </div>
       );
     }
 
     return (
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="text-center space-y-6"
-      >
-        <div>
-          <p className="text-4xl mb-2">👁️</p>
-          <h3 className="text-xl font-bold text-gold-accent">الاطلاع على الأجندة</h3>
-          <p className="text-sm text-text-light/40 mt-1">اطلع سراً على أعلى 3 بطاقات في كومة السحب</p>
-        </div>
-        <Button variant="gold" size="lg" onClick={() => onPolicyPeek?.()}>
-          اكشف البطاقات
-        </Button>
-      </motion.div>
-    );
-  }
-
-  // EXECUTION
-  if (power === ExecutivePower.EXECUTION) {
-    const eligiblePlayers = players
-      .filter(p => p.isAlive && p.id !== myPlayerId)
-      .map(p => p.id);
-
-    if (confirmedTarget) {
-      const targetName = players.find(p => p.id === confirmedTarget)?.name || '';
-      return (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="text-center space-y-4"
-        >
-          <p className="text-lg">
-            هل تؤكد اعتقال <span className="text-regime-accent font-bold">{targetName}</span>؟
-          </p>
-          <div className="flex gap-4 justify-center">
-            <Button variant="regime" onClick={() => {
-              onExecution?.(confirmedTarget);
-              setConfirmedTarget(null);
-            }}>
-              ⚔️ نفّذ الاعتقال
-            </Button>
-            <Button variant="ghost" onClick={() => setConfirmedTarget(null)}>
-              تراجع
-            </Button>
+      <div className="fade-up" style={{ padding: 'clamp(16px, 4vw, 24px) var(--pad-screen)', textAlign: 'center' }}>
+        {Header}
+        {!peekRevealed ? (
+          <button
+            className="btn btn-primary"
+            onClick={() => {
+              setPeekRevealed(true);
+              onPolicyPeek?.();
+            }}
+          >
+            اطّلع على البطاقات
+          </button>
+        ) : (
+          <div className="pulse-glow" style={{ color: 'var(--text-muted)' }}>
+            جاري الكشف...
           </div>
-        </motion.div>
-      );
-    }
-
-    return (
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="w-full space-y-6 text-center"
-      >
-        <div>
-          <p className="text-4xl mb-2">⚔️</p>
-          <h3 className="text-xl font-bold text-regime-accent">الاعتقال</h3>
-          <p className="text-sm text-text-light/40 mt-1">
-            اختر لاعباً لاعتقاله — إذا كان الأسد الخفي تفوز الثورة فوراً!
-          </p>
-        </div>
-        <PlayerCircle
-          players={players}
-          presidentId={presidentId}
-          councilCandidateId={null}
-          myPlayerId={myPlayerId}
-          selectablePlayers={eligiblePlayers}
-          onPlayerClick={(id) => setConfirmedTarget(id)}
-          highlightColor="red"
-        />
-      </motion.div>
+        )}
+      </div>
     );
   }
 
-  return null;
+  // Target-picker flows (INVESTIGATE / SPECIAL_ELECTION / EXECUTION)
+  const eligible = players
+    .filter((p) => p.isAlive && p.id !== myPlayerId)
+    .map((p) => p.id);
+
+  const isExecute = power === ExecutivePower.EXECUTION;
+  const pickHint = isExecute
+    ? 'اختر لاعبًا للاعتقال. لا يمكنك استهداف نفسك أو اللاعبين المُعتقلين.'
+    : power === ExecutivePower.INVESTIGATE
+      ? 'اختر لاعبًا لكشف انتمائه الحزبي سرًّا.'
+      : 'اختر لاعبًا من بين المُضيئين.';
+
+  return (
+    <div style={{ padding: 'clamp(16px, 4vw, 24px) var(--pad-screen)' }}>
+      {Header}
+      <PlayerCircle
+        players={players}
+        presidentId={presidentId}
+        councilCandidateId={null}
+        myPlayerId={myPlayerId}
+        selectablePlayers={eligible}
+        onPlayerClick={(id) => setTarget(id)}
+        hint={pickHint}
+      />
+      <div style={{ textAlign: 'center', marginTop: 24 }}>
+        <button
+          className={isExecute ? 'btn btn-regime' : 'btn btn-primary'}
+          disabled={!target}
+          onClick={() => {
+            if (!target) return;
+            if (power === ExecutivePower.INVESTIGATE) onInvestigate?.(target);
+            else if (power === ExecutivePower.SPECIAL_ELECTION) onSpecialElection?.(target);
+            else if (power === ExecutivePower.EXECUTION) onExecution?.(target);
+          }}
+        >
+          {target
+            ? isExecute
+              ? `اعتقل ${players.find((p) => p.id === target)?.name}`
+              : `اختر ${players.find((p) => p.id === target)?.name}`
+            : 'اختر لاعبًا'}
+        </button>
+      </div>
+    </div>
+  );
 }

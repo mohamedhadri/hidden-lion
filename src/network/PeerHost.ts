@@ -47,7 +47,7 @@ export class PeerHost {
       const peerId = roomCodeToPeerId(this.roomCode);
 
       this.peer = new Peer(peerId, {
-        debug: 0, // Minimal logging
+        debug: 0,
       });
 
       this.peer.on('open', () => {
