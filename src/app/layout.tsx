@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Tajawal, Reem_Kufi, Amiri } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 const tajawal = Tajawal({
@@ -45,9 +46,9 @@ export default function RootLayout({
     <html
       lang="ar"
       dir="rtl"
-      className={`${tajawal.variable} ${reemKufi.variable} ${amiri.variable} h-full antialiased`}
-    >
+      className={`${tajawal.variable} ${reemKufi.variable} ${amiri.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">{children}</body>
+      <Analytics />
     </html>
   );
 }
