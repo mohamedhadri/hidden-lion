@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
+import LandingFooter from '@/components/LandingFooter';
 
 export default function Home() {
   const router = useRouter();
@@ -140,18 +141,7 @@ export default function Home() {
         </div>
       </div>
 
-      <div
-        className="fade-up fade-up-4"
-        style={{
-          fontFamily: 'var(--font-body)',
-          fontSize: 11,
-          color: 'var(--text-faint)',
-          letterSpacing: '0.15em',
-          marginTop: 32,
-        }}
-      >
-        مبنيّة على Secret Hitler · CC BY-NC-SA ٤٫٠
-      </div>
+      <LandingFooter />
     </main>
   );
 }

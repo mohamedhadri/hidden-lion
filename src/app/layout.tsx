@@ -24,9 +24,6 @@ const amiri = Amiri({
 export const metadata: Metadata = {
   title: "الأسد الخفي | The Hidden Lion",
   description: "لعبة ورق سياسية استراتيجية - العب أونلاين أو محلياً مع أصدقائك",
-  icons: {
-    icon: "/assets/hidden-lion.png",
-  },
 };
 
 export const viewport: Viewport = {
