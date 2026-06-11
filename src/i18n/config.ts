@@ -1,0 +1,14 @@
+/** Locale configuration for the bilingual (ar/en) site. */
+
+export const locales = ['ar', 'en'] as const;
+export type Locale = (typeof locales)[number];
+
+export const defaultLocale: Locale = 'ar';
+
+export function hasLocale(value: string): value is Locale {
+  return (locales as readonly string[]).includes(value);
+}
+
+export function dirFor(locale: Locale): 'rtl' | 'ltr' {
+  return locale === 'ar' ? 'rtl' : 'ltr';
+}

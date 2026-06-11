@@ -1,18 +1,20 @@
 'use client';
 
 import { useSound } from '@/hooks/useSound';
+import { useI18n } from '@/i18n/client';
 
 /**
  * Floating mute toggle, mounted via the game layouts so it stays visible
  * across every screen of a game session.
  */
 export function MuteButton() {
+  const { t } = useI18n();
   const { muted, toggleMute } = useSound();
 
   return (
     <button
       onClick={toggleMute}
-      aria-label={muted ? 'تشغيل الصوت' : 'كتم الصوت'}
+      aria-label={muted ? t.mute.unmute : t.mute.mute}
       aria-pressed={muted}
       style={{
         position: 'fixed',

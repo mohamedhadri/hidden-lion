@@ -3,10 +3,10 @@
 import { useEffect } from 'react';
 import Image from 'next/image';
 import { GameOverReason, Role, PublicPlayer } from '@/engine/types';
-import { WIN_REASONS, ROLE_NAMES } from '@/lib/constants';
 import { getRoleImage } from '@/lib/assets';
 import { RevolutionFist, HiddenLion } from '@/components/art/Icons';
 import { useSound } from '@/hooks/useSound';
+import { useI18n } from '@/i18n/client';
 
 interface GameOverScreenProps {
   winner: 'revolution' | 'regime';
@@ -27,6 +27,7 @@ export function GameOverScreen({
 }: GameOverScreenProps) {
   const revolutionWon = winner === 'revolution';
   const { play } = useSound();
+  const { t } = useI18n();
 
   useEffect(() => {
     play(revolutionWon ? 'revolution-win' : 'regime-win');
@@ -47,7 +48,7 @@ export function GameOverScreen({
         gap: 'var(--gap-stack)',
       }}
     >
-      <div className="eyebrow fade-up">نهاية اللعبة</div>
+      <div className="eyebrow fade-up">{t.gameOver.eyebrow}</div>
       <div
         className="h-display fade-up fade-up-1"
         style={{
@@ -58,7 +59,7 @@ export function GameOverScreen({
           color: revolutionWon ? 'var(--revolution)' : 'var(--regime)',
         }}
       >
-        {revolutionWon ? 'انتصرت الثورة' : 'انتصر النظام'}
+        {revolutionWon ? t.gameOver.revolutionWon : t.gameOver.regimeWon}
       </div>
 
       <div className="fade-up fade-up-2" style={{ margin: '10px 0' }}>
@@ -80,7 +81,7 @@ export function GameOverScreen({
           lineHeight: 1.7,
         }}
       >
-        {WIN_REASONS[reason]}
+        {t.game.winReasons[reason]}
       </div>
 
       <div style={{ marginTop: 20, width: '100%', maxWidth: 820 }}>
@@ -88,7 +89,7 @@ export function GameOverScreen({
           className="h-display"
           style={{ fontSize: 22, fontWeight: 700, marginBottom: 12, textAlign: 'center' }}
         >
-          كشف الهويات
+          {t.gameOver.revealTitle}
         </div>
         <div
           style={{
@@ -163,7 +164,7 @@ export function GameOverScreen({
                       marginTop: 2,
                     }}
                   >
-                    {ROLE_NAMES[role]}
+                    {t.game.roles[role]}
                   </div>
                 </div>
               </div>
@@ -174,10 +175,10 @@ export function GameOverScreen({
 
       <div style={{ display: 'flex', gap: 12, marginTop: 20, flexWrap: 'wrap', justifyContent: 'center' }}>
         <button className="btn btn-primary" onClick={onPlayAgain}>
-          لعبة جديدة
+          {t.gameOver.playAgain}
         </button>
         <button className="btn btn-ghost" onClick={onExit}>
-          الرئيسية
+          {t.gameOver.home}
         </button>
       </div>
     </main>

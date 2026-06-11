@@ -1,4 +1,8 @@
+'use client';
+
 import Link from "next/link";
+import { useI18n } from "@/i18n/client";
+import { LanguageToggle } from "@/components/LanguageToggle";
 
 const linkStyle: React.CSSProperties = {
   color: "var(--text-dim)",
@@ -10,6 +14,8 @@ const linkStyle: React.CSSProperties = {
 };
 
 export default function LandingFooter() {
+  const { t, href } = useI18n();
+
   return (
     <footer
       className="fade-up fade-up-4"
@@ -28,7 +34,7 @@ export default function LandingFooter() {
       />
 
       <nav
-        aria-label="روابط الصفحة"
+        aria-label={t.footer.navAria}
         style={{
           display: "flex",
           flexWrap: "wrap",
@@ -37,10 +43,10 @@ export default function LandingFooter() {
           gap: "6px 10px",
         }}>
         <Link
-          href="/privacy"
+          href={href("/privacy")}
           className="footer-link"
           style={linkStyle}>
-          الخصوصية
+          {t.footer.privacy}
         </Link>
         <span
           style={{ color: "var(--text-faint)" }}
@@ -48,10 +54,10 @@ export default function LandingFooter() {
           ·
         </span>
         <Link
-          href="/terms"
+          href={href("/terms")}
           className="footer-link"
           style={linkStyle}>
-          شروط الاستخدام
+          {t.footer.terms}
         </Link>
         <span
           style={{ color: "var(--text-faint)" }}
@@ -59,11 +65,17 @@ export default function LandingFooter() {
           ·
         </span>
         <Link
-          href="/contact"
+          href={href("/contact")}
           className="footer-link"
           style={linkStyle}>
-          تواصل للمساعدة
+          {t.footer.contact}
         </Link>
+        <span
+          style={{ color: "var(--text-faint)" }}
+          aria-hidden>
+          ·
+        </span>
+        <LanguageToggle />
       </nav>
 
       <div
@@ -81,16 +93,16 @@ export default function LandingFooter() {
           rel="noopener noreferrer"
           className="credit-link"
           style={{ color: "var(--gold-bright)", fontWeight: 700, textDecoration: "none" }}>
-          محمد حاضري
+          {t.footer.developerName}
         </a>{" "}
-        و{" "}
+        {t.footer.creditSeparator}{" "}
         <a
           href="https://academy.syrian-youth.org/"
           target="_blank"
           rel="noopener noreferrer"
           className="credit-link"
           style={{ color: "var(--gold-bright)", fontWeight: 700, textDecoration: "none" }}>
-          تجمّع الشباب السوري
+          {t.footer.organizationName}
         </a>
       </div>
 
@@ -101,7 +113,7 @@ export default function LandingFooter() {
           color: "var(--text-faint)",
           letterSpacing: "0.15em",
         }}>
-        مبنيّة على Secret Hitler · CC BY-NC-SA ٤٫٠
+        {t.footer.basedOn}
       </div>
 
       <style>{`

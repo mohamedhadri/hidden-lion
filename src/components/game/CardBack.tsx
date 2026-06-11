@@ -1,5 +1,7 @@
 'use client';
 
+import { useI18n } from '@/i18n/client';
+
 type Size = 'sm' | 'md' | 'lg';
 
 function dims(size: Size) {
@@ -12,6 +14,7 @@ function dims(size: Size) {
  * the RoleCard reveal) and without any political or religious symbolism.
  */
 export function CardBack({ size = 'lg' }: { size?: Size }) {
+  const { t } = useI18n();
   const { w, h } = dims(size);
   const medallion = w * 0.44;
 
@@ -120,7 +123,7 @@ export function CardBack({ size = 'lg' }: { size?: Size }) {
           letterSpacing: '0.4em',
         }}
       >
-        هويّة سرّية
+        {t.cardBack.top}
       </div>
 
       {/* Bottom label */}
@@ -137,7 +140,7 @@ export function CardBack({ size = 'lg' }: { size?: Size }) {
           letterSpacing: '0.3em',
         }}
       >
-        المجلس الوطني الانتقالي
+        {t.cardBack.bottom}
       </div>
     </div>
   );

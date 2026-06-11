@@ -8,7 +8,8 @@ import { PeerHost } from '@/network/PeerHost';
 import { PeerClient } from '@/network/PeerClient';
 import { PublicGameState, GamePhase, PlayerPrivateState, CardType, Party, Role } from '@/engine/types';
 import { HostMessage, ClientMessage } from '@/network/events';
-import { PHASE_NAMES } from '@/lib/constants';
+import { useI18n } from '@/i18n/client';
+import { fmt } from '@/i18n/fmt';
 import { Button } from '@/components/ui/Button';
 import { GameBoard } from '@/components/game/GameBoard';
 import { PlayerCircle } from '@/components/game/PlayerCircle';
@@ -19,6 +20,7 @@ import { ExecutiveAction } from '@/components/game/ExecutiveAction';
 import { GameOverScreen } from '@/components/game/GameOverScreen';
 
 export default function GamePage() {
+  const { t, href } = useI18n();
   const params = useParams();
   const searchParams = useSearchParams();
   const roomId = params.roomId as string;
@@ -228,7 +230,7 @@ export default function GamePage() {
         }
       },
       onConnected: () => setConnectionStatus('connected'),
-      onDisconnected: () => { setConnectionStatus('error'); setErrorMsg('انقطع الاتصال بالمضيف'); },
+      onDisconnected: () => { setConnectionStatus('error'); setErrorMsg(t.online.disconnected); },
       onError: (err) => { setErrorMsg(err); setConnectionStatus('error'); },
     });
 
@@ -263,7 +265,7 @@ export default function GamePage() {
     return (
       <main className="flex-1 flex items-center justify-center">
         <motion.div animate={{ opacity: [0.5, 1, 0.5] }} transition={{ repeat: Infinity, duration: 1.5 }}
-          className="text-2xl text-gold-accent">جاري الاتصال...</motion.div>
+          className="text-2xl text-gold-accent">{t.online.connecting}</motion.div>
       </main>
     );
   }
@@ -272,8 +274,8 @@ export default function GamePage() {
     return (
       <main className="flex-1 flex flex-col items-center justify-center gap-4 p-6">
         <p className="text-regime-accent text-xl">{errorMsg}</p>
-        <Button variant="ghost" onClick={() => window.location.href = '/lobby'}>
-          العودة للردهة
+        <Button variant="ghost" onClick={() => window.location.href = href('/lobby')}>
+          {t.online.backToLobby}
         </Button>
       </main>
     );
@@ -284,32 +286,32 @@ export default function GamePage() {
     return (
       <main className="flex-1 flex flex-col items-center justify-center p-6">
         <div className="w-full max-w-md mx-auto text-center space-y-6">
-          <h1 className="text-3xl font-bold">غرفة الانتظار</h1>
+          <h1 className="text-3xl font-bold">{t.online.waitingRoom}</h1>
           <div className="bg-white/5 rounded-xl p-6 border border-white/10">
-            <p className="text-sm text-text-light/40 mb-2">رمز الغرفة</p>
+            <p className="text-sm text-text-light/40 mb-2">{t.online.roomCode}</p>
             <p className="text-4xl font-mono tracking-[0.4em] text-gold-accent font-bold" dir="ltr">{roomCode}</p>
-            <p className="text-xs text-text-light/30 mt-2">شارك هذا الرمز مع أصدقائك</p>
+            <p className="text-xs text-text-light/30 mt-2">{t.online.roomCodeHint}</p>
           </div>
           <div className="space-y-2">
-            <p className="text-sm text-text-light/40">اللاعبون ({players.length}/10)</p>
+            <p className="text-sm text-text-light/40">{fmt(t.online.playersLabel, { count: players.length })}</p>
             {players.map((p, i) => (
               <motion.div key={p.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.1 }}
                 className="py-2 px-4 rounded-lg bg-white/5 flex items-center justify-between">
                 <span>{p.name}</span>
                 <div className="flex gap-2">
-                  {i === 0 && <span className="text-xs text-gold-accent bg-gold-accent/10 px-2 py-0.5 rounded">المضيف</span>}
-                  {p.id === myPlayerId && <span className="text-xs text-revolution-accent bg-revolution-accent/10 px-2 py-0.5 rounded">أنت</span>}
+                  {i === 0 && <span className="text-xs text-gold-accent bg-gold-accent/10 px-2 py-0.5 rounded">{t.online.hostBadge}</span>}
+                  {p.id === myPlayerId && <span className="text-xs text-revolution-accent bg-revolution-accent/10 px-2 py-0.5 rounded">{t.online.youBadge}</span>}
                 </div>
               </motion.div>
             ))}
           </div>
           {isHost ? (
             <Button variant="revolution" size="lg" fullWidth onClick={startGame} disabled={players.length < 5}>
-              {players.length < 5 ? `بحاجة ${5 - players.length} لاعبين إضافيين` : 'ابدأ اللعبة'}
+              {players.length < 5 ? fmt(t.online.needMore, { count: 5 - players.length }) : t.online.startBtn}
             </Button>
           ) : (
-            <p className="text-text-light/40 text-sm">بانتظار المضيف لبدء اللعبة...</p>
+            <p className="text-text-light/40 text-sm">{t.online.waitingForHost}</p>
           )}
         </div>
       </main>
@@ -335,8 +337,8 @@ export default function GamePage() {
         reason={gameState.winReason}
         allRoles={allRoles}
         players={gameState.players}
-        onPlayAgain={() => window.location.href = '/lobby'}
-        onExit={() => window.location.href = '/'}
+        onPlayAgain={() => window.location.href = href('/lobby')}
+        onExit={() => window.location.href = href('/')}
       />
     );
   }
@@ -367,11 +369,11 @@ export default function GamePage() {
 
       {/* Phase banner */}
       <div className="text-center my-4 py-2 px-4 rounded-lg bg-white/5">
-        <p className="text-sm font-bold text-gold-accent">{PHASE_NAMES[gameState.phase]}</p>
+        <p className="text-sm font-bold text-gold-accent">{t.game.phases[gameState.phase]}</p>
         {president && (
           <p className="text-sm text-text-light/40">
-            الرئيس: <span className="text-gold-accent">👑 {president.name}</span>
-            {candidate && <> | المجلس: <span className="text-revolution-accent">⚖️ {candidate.name}</span></>}
+            {t.play.presidentLabel} <span className="text-gold-accent">👑 {president.name}</span>
+            {candidate && <> | {t.play.councilLabel} <span className="text-revolution-accent">⚖️ {candidate.name}</span></>}
           </p>
         )}
       </div>
@@ -382,7 +384,7 @@ export default function GamePage() {
         {gameState.phase === GamePhase.ELECTION_NOMINATION && (
           isPresident ? (
             <div className="w-full space-y-4 text-center">
-              <p className="text-xl font-bold">اختر رئيس المجلس الوطني</p>
+              <p className="text-xl font-bold">{t.play.nominationHeading}</p>
               <PlayerCircle
                 players={gameState.players}
                 presidentId={gameState.presidentId}
@@ -393,11 +395,11 @@ export default function GamePage() {
                     && (gameState.playerCount <= 5 || p.id !== gameState.prevPresidentId))
                   .map(p => p.id)}
                 onPlayerClick={(id) => sendAction({ type: 'nominate-council', targetId: id })}
-                hint="اللاعبون المُضيئون فقط قابلون للترشيح. الرئيس السابق ورئيس المجلس السابق غير مؤهّلين هذه الجولة."
+                hint={t.play.nominationHint}
               />
             </div>
           ) : (
-            <p className="text-xl text-text-light/40">{president?.name} يختار رئيس المجلس...</p>
+            <p className="text-xl text-text-light/40">{fmt(t.online.waitingForNomination, { name: president?.name || '' })}</p>
           )
         )}
 
@@ -466,22 +468,22 @@ export default function GamePage() {
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
               className="w-full space-y-6 text-center">
               <div className="text-4xl">🛡️</div>
-              <p className="text-xl font-bold text-gold-accent">حق النقض</p>
-              <p className="text-text-light/40">رئيس المجلس يطلب استخدام حق النقض على كلا المشروعين</p>
+              <p className="text-xl font-bold text-gold-accent">{t.online.vetoTitle}</p>
+              <p className="text-text-light/40">{t.online.vetoSubtitle}</p>
               <div className="flex gap-4 justify-center">
                 <Button variant="revolution" onClick={() => sendAction({ type: 'respond-veto', accept: true })}>
-                  أوافق على النقض
+                  {t.online.vetoApprove}
                 </Button>
                 <Button variant="regime" onClick={() => sendAction({ type: 'respond-veto', accept: false })}>
-                  أرفض — يجب إقرار مشروع
+                  {t.online.vetoReject}
                 </Button>
               </div>
             </motion.div>
           ) : (
             <div className="text-center space-y-4">
               <div className="text-4xl">🛡️</div>
-              <p className="text-xl text-gold-accent">رئيس المجلس يطلب استخدام حق النقض...</p>
-              <p className="text-text-light/40">بانتظار قرار الرئيس</p>
+              <p className="text-xl text-gold-accent">{t.online.vetoWaitingTitle}</p>
+              <p className="text-text-light/40">{t.online.vetoWaitingSubtitle}</p>
             </div>
           )
         )}

@@ -7,6 +7,8 @@ import { PolicyCard } from './PolicyCard';
 import { AffiliationCard } from './AffiliationCard';
 import { HiddenEye, ChamberIcon, ScrollIcon, TargetIcon } from '@/components/art/Icons';
 import { useSound } from '@/hooks/useSound';
+import { useI18n } from '@/i18n/client';
+import { fmt } from '@/i18n/fmt';
 
 interface ExecutiveActionProps {
   power: ExecutivePower;
@@ -29,33 +31,6 @@ type Meta = {
   iconColor: string;
 };
 
-const META: Record<string, Meta> = {
-  [ExecutivePower.INVESTIGATE]: {
-    title: 'التحقّق من الولاء',
-    desc: 'اختر لاعبًا لترى انتماءه الحزبي (ثورة / نظام). يمكنك الصدق أو الكذب عمّا رأيت.',
-    Icon: HiddenEye,
-    iconColor: 'var(--gold)',
-  },
-  [ExecutivePower.SPECIAL_ELECTION]: {
-    title: 'انتخابات طارئة',
-    desc: 'اختر لاعبًا ليكون الرئيس التالي. بعد جولته تعود الرئاسة إلى ترتيبها الطبيعي.',
-    Icon: ChamberIcon,
-    iconColor: 'var(--gold)',
-  },
-  [ExecutivePower.POLICY_PEEK]: {
-    title: 'الاطلاع على الأجندة',
-    desc: 'اطّلع على البطاقات الثلاث التالية في كومة السحب بنفس الترتيب.',
-    Icon: ScrollIcon,
-    iconColor: 'var(--gold)',
-  },
-  [ExecutivePower.EXECUTION]: {
-    title: 'الاعتقال',
-    desc: 'اختر لاعبًا للاعتقال. إذا كان هو الأسد الخفي، يفوز الثوار فورًا. وإلا، يخرج من اللعبة.',
-    Icon: TargetIcon,
-    iconColor: 'var(--regime)',
-  },
-};
-
 export function ExecutiveAction({
   power,
   players,
@@ -72,6 +47,34 @@ export function ExecutiveAction({
   const [target, setTarget] = useState<string | null>(null);
   const [peekRevealed, setPeekRevealed] = useState(false);
   const { play } = useSound();
+  const { t } = useI18n();
+
+  const META: Record<string, Meta> = {
+    [ExecutivePower.INVESTIGATE]: {
+      title: t.executive.investigateTitle,
+      desc: t.executive.investigateDesc,
+      Icon: HiddenEye,
+      iconColor: 'var(--gold)',
+    },
+    [ExecutivePower.SPECIAL_ELECTION]: {
+      title: t.executive.specialTitle,
+      desc: t.executive.specialDesc,
+      Icon: ChamberIcon,
+      iconColor: 'var(--gold)',
+    },
+    [ExecutivePower.POLICY_PEEK]: {
+      title: t.executive.peekTitle,
+      desc: t.executive.peekDesc,
+      Icon: ScrollIcon,
+      iconColor: 'var(--gold)',
+    },
+    [ExecutivePower.EXECUTION]: {
+      title: t.executive.executeTitle,
+      desc: t.executive.executeDesc,
+      Icon: TargetIcon,
+      iconColor: 'var(--regime)',
+    },
+  };
 
   const meta = META[power];
   const presidentName = players.find((p) => p.id === presidentId)?.name ?? '';
@@ -80,9 +83,12 @@ export function ExecutiveAction({
 
   // Waiting view — non-president players watch the president act.
   if (!isPresident) {
+    // The dictionary sentence embeds the name ('الرئيس {name} يمارس صلاحياته...');
+    // split around it so the name keeps its highlighted span.
+    const [actingPre, actingPost] = t.executive.presidentActing.split('{name}');
     return (
       <div style={{ textAlign: 'center', padding: 'clamp(24px, 8vw, 48px) var(--pad-screen)' }}>
-        <div className="eyebrow">الصلاحية الرئاسية</div>
+        <div className="eyebrow">{t.executive.eyebrow}</div>
         <div
           className="h-display"
           style={{ fontSize: 'var(--fs-display-md)', fontWeight: 800, marginTop: 10 }}
@@ -93,7 +99,7 @@ export function ExecutiveAction({
           className="pulse-glow"
           style={{ color: 'var(--text-muted)', marginTop: 18, fontSize: 16 }}
         >
-          الرئيس <span style={{ color: 'var(--gold-bright)' }}>{presidentName}</span> يمارس صلاحياته...
+          {actingPre}<span style={{ color: 'var(--gold-bright)' }}>{presidentName}</span>{actingPost}
         </div>
       </div>
     );
@@ -103,7 +109,7 @@ export function ExecutiveAction({
 
   const Header = (
     <div style={{ textAlign: 'center', marginBottom: 24 }}>
-      <div className="eyebrow">الصلاحية الرئاسية</div>
+      <div className="eyebrow">{t.executive.eyebrow}</div>
       <div
         className="h-display"
         style={{ fontSize: 'var(--fs-display-lg)', fontWeight: 800, marginTop: 8 }}
@@ -141,7 +147,7 @@ export function ExecutiveAction({
           padding: 'clamp(16px, 4vw, 24px) var(--pad-screen)',
         }}
       >
-        <div className="eyebrow">نتيجة التحقيق</div>
+        <div className="eyebrow">{t.executive.resultEyebrow}</div>
         <AffiliationCard party={investigationResult} size="md" />
         <div
           style={{
@@ -153,7 +159,7 @@ export function ExecutiveAction({
             lineHeight: 1.7,
           }}
         >
-          هذه المعلومة للرئيس فقط. يمكنك الكذب أو قول الحقيقة لبقية اللاعبين.
+          {t.executive.investigationHint}
         </div>
       </div>
     );
@@ -211,11 +217,11 @@ export function ExecutiveAction({
               onPolicyPeek?.();
             }}
           >
-            اطّلع على البطاقات
+            {t.executive.peekBtn}
           </button>
         ) : (
           <div className="pulse-glow" style={{ color: 'var(--text-muted)' }}>
-            جاري الكشف...
+            {t.executive.peekLoading}
           </div>
         )}
       </div>
@@ -229,10 +235,10 @@ export function ExecutiveAction({
 
   const isExecute = power === ExecutivePower.EXECUTION;
   const pickHint = isExecute
-    ? 'اختر لاعبًا للاعتقال. لا يمكنك استهداف نفسك أو اللاعبين المُعتقلين.'
+    ? t.executive.hintExecute
     : power === ExecutivePower.INVESTIGATE
-      ? 'اختر لاعبًا لكشف انتمائه الحزبي سرًّا.'
-      : 'اختر لاعبًا من بين المُضيئين.';
+      ? t.executive.hintInvestigate
+      : t.executive.hintSpecial;
 
   return (
     <div style={{ padding: 'clamp(16px, 4vw, 24px) var(--pad-screen)' }}>
@@ -262,9 +268,9 @@ export function ExecutiveAction({
         >
           {target
             ? isExecute
-              ? `اعتقل ${players.find((p) => p.id === target)?.name}`
-              : `اختر ${players.find((p) => p.id === target)?.name}`
-            : 'اختر لاعبًا'}
+              ? fmt(t.executive.executeTarget, { name: players.find((p) => p.id === target)?.name ?? '' })
+              : fmt(t.executive.chooseTarget, { name: players.find((p) => p.id === target)?.name ?? '' })
+            : t.executive.chooseDefault}
         </button>
       </div>
     </div>

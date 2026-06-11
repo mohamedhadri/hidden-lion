@@ -32,40 +32,8 @@ export const LION_ELECTION_THRESHOLD = 3;
 /** Red cards needed to unlock veto power */
 export const VETO_UNLOCK_THRESHOLD = 5;
 
-/** Arabic role names */
-export const ROLE_NAMES = {
-  opposition: 'معارض للأسد',
-  loyalist: 'موالي للأسد',
-  hidden_lion: 'الأسد الخفي',
-} as const;
-
-/** Arabic party names */
-export const PARTY_NAMES = {
-  revolution: 'الثورة',
-  regime: 'النظام',
-} as const;
-
-/** Arabic phase names */
-export const PHASE_NAMES = {
-  lobby: 'الردهة',
-  night: 'مرحلة الليل',
-  election_nomination: 'مرحلة الترشيح',
-  election_voting: 'مرحلة التصويت',
-  legislative_president: 'الجلسة التشريعية - الرئيس',
-  legislative_council: 'الجلسة التشريعية - المجلس',
-  executive_action: 'الإجراء التنفيذي',
-  veto: 'حق النقض',
-  game_over: 'انتهت اللعبة',
-} as const;
-
-/** Arabic executive power names */
-export const POWER_NAMES = {
-  none: '',
-  investigate: 'التحقق من الولاء',
-  special_election: 'انتخابات طارئة',
-  policy_peek: 'الاطلاع على الأجندة',
-  execution: 'الاعتقال',
-} as const;
+// Display names for roles/parties/phases/powers/win-reasons live in the
+// locale dictionaries: src/i18n/dictionaries/{ar,en}.ts under `game.*`.
 
 /** Timer urgency threshold in seconds */
 export const TIMER_URGENCY_THRESHOLD = 10;
@@ -91,10 +59,3 @@ export const NIGHT_PHASE_TIMINGS = {
   alliesToReady: 9000,
 } as const;
 
-/** Arabic win reason messages */
-export const WIN_REASONS = {
-  five_green: 'تم إقرار 5 مطالب شعبية — انتصرت الثورة!',
-  six_red: 'تم فرض 6 إجراءات قمعية — انتصر النظام!',
-  lion_arrested: 'تم اعتقال الأسد الخفي — انتصرت الثورة!',
-  lion_elected: 'الأسد الخفي أصبح رئيس المجلس الوطني — انتصر النظام!',
-} as const;

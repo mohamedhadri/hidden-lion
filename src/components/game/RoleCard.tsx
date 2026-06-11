@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { Role } from '@/engine/types';
+import { useI18n } from '@/i18n/client';
 
 type Size = 'sm' | 'md' | 'lg';
 
@@ -9,30 +10,21 @@ function dims(size: Size) {
   return size === 'lg' ? { w: 300, h: 440 } : size === 'md' ? { w: 220, h: 320 } : { w: 150, h: 220 };
 }
 
-const ROLE_META: Record<Role, { title: string; team: string; portrait: string; accent: string; bg: string; blurb: string }> = {
+const ROLE_VISUALS: Record<Role, { portrait: string; accent: string; bg: string }> = {
   [Role.OPPOSITION]: {
-    title: 'ثـائـر',
-    team: 'فريق الثورة',
     portrait: '/assets/opposition.webp',
     accent: 'var(--revolution)',
     bg: 'linear-gradient(160deg, #103d2e 0%, #072016 100%)',
-    blurb: 'صوّت بحكمة. ابنِ الدولة. اكشف الأسد.',
   },
   [Role.LOYALIST]: {
-    title: 'مــوالٍ',
-    team: 'فريق النظام',
     portrait: '/assets/loyalist.webp',
     accent: 'var(--regime)',
     bg: 'linear-gradient(160deg, #4a1a1a 0%, #1c0b0b 100%)',
-    blurb: 'تعرف حلفاءك. مرّر الفوضى. احمِ الأسد.',
   },
   [Role.HIDDEN_LION]: {
-    title: 'الأسد الخفي',
-    team: 'فريق النظام',
     portrait: '/assets/hidden-lion.webp',
     accent: 'var(--gold-bright)',
     bg: 'linear-gradient(160deg, #1c1508 0%, #05070f 100%)',
-    blurb: 'اختبئ بين الثوار حتى يصل القناع إلى السلطة.',
   },
 };
 
@@ -42,8 +34,9 @@ interface RoleCardProps {
 }
 
 export function RoleCard({ role, size = 'lg' }: RoleCardProps) {
+  const { t } = useI18n();
   const { w, h } = dims(size);
-  const meta = ROLE_META[role];
+  const meta = { ...ROLE_VISUALS[role], ...t.roleCard[role] };
 
   return (
     <div
@@ -81,7 +74,7 @@ export function RoleCard({ role, size = 'lg' }: RoleCardProps) {
           color: 'var(--gold)',
         }}
       >
-        الهوية السرّية
+        {t.roleCard.identityLabel}
       </div>
 
       <div

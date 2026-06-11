@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { BallotCard } from './BallotCard';
 import { useSound } from '@/hooks/useSound';
+import { useI18n } from '@/i18n/client';
 
 interface VotingPanelProps {
   candidateName: string;
@@ -17,6 +18,7 @@ interface VotingPanelProps {
 export function VotingPanel({ candidateName, presidentName, hasVoted, onVote }: VotingPanelProps) {
   const [chose, setChose] = useState<'approve' | 'disapprove' | null>(null);
   const { play } = useSound();
+  const { t } = useI18n();
 
   return (
     <div
@@ -30,7 +32,7 @@ export function VotingPanel({ candidateName, presidentName, hasVoted, onVote }: 
         alignItems: 'center',
       }}
     >
-      <div className="eyebrow">التصويت على الحكومة</div>
+      <div className="eyebrow">{t.voting.eyebrow}</div>
 
       <div
         className="surface"
@@ -44,11 +46,11 @@ export function VotingPanel({ candidateName, presidentName, hasVoted, onVote }: 
         }}
       >
         <div>
-          <div style={{ fontSize: 11, color: 'var(--gold)', letterSpacing: '0.15em' }}>الرئيس</div>
+          <div style={{ fontSize: 11, color: 'var(--gold)', letterSpacing: '0.15em' }}>{t.voting.president}</div>
           <div style={{ fontWeight: 700, color: 'var(--gold-bright)', marginTop: 4 }}>{presidentName}</div>
         </div>
         <div>
-          <div style={{ fontSize: 11, color: '#f3b5af', letterSpacing: '0.15em' }}>رئيس المجلس</div>
+          <div style={{ fontSize: 11, color: '#f3b5af', letterSpacing: '0.15em' }}>{t.voting.council}</div>
           <div style={{ fontWeight: 700, color: 'var(--text)', marginTop: 4 }}>{candidateName}</div>
         </div>
       </div>
@@ -81,7 +83,7 @@ export function VotingPanel({ candidateName, presidentName, hasVoted, onVote }: 
             }}
             style={{ marginTop: 8 }}
           >
-            ثبّت التصويت
+            {t.voting.submit}
           </button>
         </>
       ) : (
@@ -89,7 +91,7 @@ export function VotingPanel({ candidateName, presidentName, hasVoted, onVote }: 
           className="pulse-glow"
           style={{ color: 'var(--text-muted)', fontSize: 18, padding: '32px 0' }}
         >
-          بانتظار تصويت الآخرين...
+          {t.voting.waiting}
         </div>
       )}
     </div>

@@ -7,11 +7,15 @@ import { ROLE_DISTRIBUTION } from '@/engine/types';
 import { MIN_PLAYERS, MAX_PLAYERS } from '@/lib/constants';
 import { pickBotNames } from '@/lib/botNames';
 import type { LocalSeat } from '@/hooks/useLocalGame';
+import { useI18n } from '@/i18n/client';
+import { fmt } from '@/i18n/fmt';
+import { LocalStatsCard } from '@/components/LocalStatsCard';
 
 const DEFAULT_NAMES = ['إلفا', 'كارلا', 'خليل', 'أحمد', 'إيهاب', 'سلمى', '', '', '', ''];
 
 export default function LocalSetupPage() {
   const router = useRouter();
+  const { t, href } = useI18n();
   const [totalSeats, setTotalSeats] = useState(5);
   const [names, setNames] = useState<string[]>(DEFAULT_NAMES);
   const [error, setError] = useState('');
@@ -24,16 +28,16 @@ export default function LocalSetupPage() {
   const startGame = () => {
     const humans = seatNames.map((n) => n.trim()).filter((n) => n.length > 0);
     if (humans.length < 1) {
-      setError('يجب إدخال اسم لاعب واحد على الأقل');
+      setError(t.setup.errorNoName);
       return;
     }
     if (new Set(humans).size !== humans.length) {
-      setError('لا يمكن تكرار الأسماء');
+      setError(t.setup.errorDuplicate);
       return;
     }
     const botNames = pickBotNames(totalSeats - humans.length, humans);
     if (botNames.length < totalSeats - humans.length) {
-      setError('أسماء الروبوتات غير كافية — غيّر بعض الأسماء');
+      setError(t.setup.errorBotNames);
       return;
     }
     // Humans keep their entered order; bots fill the remaining seats.
@@ -42,7 +46,7 @@ export default function LocalSetupPage() {
       ...botNames.map((name) => ({ name, isBot: true })),
     ];
     sessionStorage.setItem('localSeats', JSON.stringify(seats));
-    router.push('/local/play');
+    router.push(href('/local/play'));
   };
 
   const update = (i: number, v: string) => {
@@ -64,17 +68,17 @@ export default function LocalSetupPage() {
         width: '100%',
       }}
     >
-      <button className="btn btn-ghost btn-sm" onClick={() => router.push('/')} style={{ marginBottom: 28 }}>
-        → عودة
+      <button className="btn btn-ghost btn-sm" onClick={() => router.push(href('/'))} style={{ marginBottom: 28 }}>
+        {t.common.back}
       </button>
 
       <div className="fade-up">
-        <div className="eyebrow">المرحلة الأولى</div>
+        <div className="eyebrow">{t.setup.stage}</div>
         <h1 className="h-display" style={{ fontSize: 'clamp(28px, 8vw, 44px)', fontWeight: 800, margin: '10px 0 8px' }}>
-          إعداد المجلس
+          {t.setup.heading}
         </h1>
         <p style={{ color: 'var(--text-muted)', fontSize: 15, margin: '0 0 4px' }}>
-          اختر عدد المقاعد، وأدخل أسماء اللاعبين — المقاعد الفارغة تشغلها روبوتات 🤖
+          {t.setup.description}
         </p>
       </div>
 
@@ -82,7 +86,7 @@ export default function LocalSetupPage() {
 
       {/* Seat count selector */}
       <div className="fade-up" style={{ marginBottom: 20 }}>
-        <div className="eyebrow" style={{ fontSize: 10, marginBottom: 10 }}>عدد المقاعد</div>
+        <div className="eyebrow" style={{ fontSize: 10, marginBottom: 10 }}>{t.setup.seatCount}</div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           {Array.from({ length: MAX_PLAYERS - MIN_PLAYERS + 1 }, (_, i) => MIN_PLAYERS + i).map((n) => {
             const active = n === totalSeats;
@@ -119,25 +123,25 @@ export default function LocalSetupPage() {
       <div className="surface fade-up fade-up-1" style={{ padding: '20px 22px', marginBottom: 24 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
           <div>
-            <div className="eyebrow" style={{ fontSize: 10 }}>التوزيع</div>
+            <div className="eyebrow" style={{ fontSize: 10 }}>{t.setup.distribution}</div>
             <div className="h-display" style={{ fontSize: 24, marginTop: 4 }}>
-              {totalSeats} لاعبين
+              {fmt(t.setup.playerCount, { count: totalSeats })}
               {botCount > 0 && (
                 <span style={{ fontSize: 14, color: 'var(--text-dim)', fontWeight: 500, marginInlineStart: 8 }}>
-                  ({humanCount} بشر + {botCount} 🤖)
+                  {fmt(t.setup.playerBreakdown, { humans: humanCount, bots: botCount })}
                 </span>
               )}
             </div>
           </div>
           <div className={`chip ${valid ? 'chip-gold' : ''}`}>
-            {valid ? 'جاهز للبدء' : 'أدخل اسمًا واحدًا على الأقل'}
+            {valid ? t.setup.chipReady : t.setup.chipNeedName}
           </div>
         </div>
         {dist && (
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10 }}>
-            <FactionBadge count={dist.opposition} label="ثوّار" sub="الثورة" tone="revolution" img="/assets/opposition.webp" />
-            <FactionBadge count={dist.loyalists} label="موالون" sub="النظام" tone="regime" img="/assets/loyalist.webp" />
-            <FactionBadge count={1} label="الأسد" sub="الخفي" tone="gold" img="/assets/hidden-lion.webp" />
+            <FactionBadge count={dist.opposition} label={t.setup.factionRevolution} sub={t.setup.factionRevolutionSub} tone="revolution" img="/assets/opposition.webp" />
+            <FactionBadge count={dist.loyalists} label={t.setup.factionLoyalist} sub={t.setup.factionLoyalistSub} tone="regime" img="/assets/loyalist.webp" />
+            <FactionBadge count={1} label={t.setup.factionLion} sub={t.setup.factionLionSub} tone="gold" img="/assets/hidden-lion.webp" />
           </div>
         )}
       </div>
@@ -183,7 +187,7 @@ export default function LocalSetupPage() {
               <input
                 value={name}
                 onChange={(e) => update(i, e.target.value)}
-                placeholder={`لاعب ${i + 1} — فارغ = روبوت 🤖`}
+                placeholder={fmt(t.setup.inputPlaceholder, { num: i + 1 })}
                 maxLength={20}
                 style={{
                   flex: 1,
@@ -213,10 +217,12 @@ export default function LocalSetupPage() {
       >
         {valid
           ? botCount > 0
-            ? `ابدأ اللعبة — ${humanCount} بشر و ${botCount} روبوت`
-            : `ابدأ اللعبة — ${totalSeats} لاعبين`
-          : 'أدخل اسم لاعب واحد على الأقل'}
+            ? fmt(t.setup.startWithBots, { humans: humanCount, bots: botCount })
+            : fmt(t.setup.startAllHuman, { count: totalSeats })
+          : t.setup.startDisabled}
       </button>
+
+      <LocalStatsCard />
     </main>
   );
 }

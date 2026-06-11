@@ -1,19 +1,35 @@
-'use client';
-
-import { useRouter } from 'next/navigation';
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
 import { Arabesque } from '@/components/art/Icons';
+import { hasLocale } from '@/i18n/config';
+import { getDictionary } from '@/i18n/get-dictionary';
+import { localeAlternates } from '@/i18n/seo';
 
-export default function TermsPage() {
-  const router = useRouter();
+export async function generateMetadata({ params }: PageProps<'/[lang]/terms'>): Promise<Metadata> {
+  const { lang } = await params;
+  if (!hasLocale(lang)) notFound();
+  const t = await getDictionary(lang);
+  return {
+    title: t.meta.pages.terms.title,
+    description: t.meta.pages.terms.description,
+    alternates: localeAlternates(lang, '/terms'),
+  };
+}
+
+export default async function TermsPage({ params }: PageProps<'/[lang]/terms'>) {
+  const { lang } = await params;
+  if (!hasLocale(lang)) notFound();
+  const t = await getDictionary(lang);
 
   return (
     <main style={{ maxWidth: 820, margin: '0 auto', padding: '48px 24px', width: '100%' }}>
-      <button className="btn btn-ghost btn-sm" onClick={() => router.push('/')} style={{ marginBottom: 20 }}>
-        → عودة
-      </button>
+      <Link className="btn btn-ghost btn-sm" href={`/${lang}`} style={{ marginBottom: 20 }}>
+        {t.common.back}
+      </Link>
 
       <div className="h-display" style={{ fontSize: 56, fontWeight: 800, marginBottom: 6 }}>
-        شروط الاستخدام
+        {t.terms.heading}
       </div>
       <Arabesque width={420} />
 
@@ -27,7 +43,7 @@ export default function TermsPage() {
           color: 'var(--text-dim)',
         }}
       >
-        لعبة «الأسد الخفي» عمل مفتوح تحت رخصة المشاع الإبداعي. يمكنك لعبها ومشاركتها وإعادة توزيعها بحرية، بشرط احترام بنود الرخصة أدناه.
+        {t.terms.intro}
       </div>
 
       <div className="fade-up" style={{ margin: '32px 0' }}>
@@ -40,7 +56,7 @@ export default function TermsPage() {
             marginBottom: 10,
           }}
         >
-          التنويه والإسناد
+          {t.terms.attributionTitle}
         </div>
         <div
           className="surface"
@@ -53,11 +69,10 @@ export default function TermsPage() {
           }}
         >
           <p style={{ margin: '0 0 12px' }}>
-            <strong style={{ color: 'var(--text)' }}>تنويه:</strong> لعبة «الأسد الخفي» هي إعادة صياغة موضوعية للعبة{' '}
-            <em>Secret Hitler</em> للمصمّمين <span style={{ whiteSpace: 'nowrap' }}>(Boxleiter, Maranges, &amp; Schubert)</span>.
+            {t.terms.attributionPrefix} <em>{t.terms.attributionGame}</em> {t.terms.attributionSuffix}
           </p>
           <p style={{ margin: 0 }}>
-            هذا العمل مرخّص بموجب رخصة <strong style={{ color: 'var(--gold-bright)' }}>CC BY-NC-SA 4.0</strong>، وهو متاح للمشاركة والاستخدام غير التجاري فقط.
+            {t.terms.attributionLicense}
           </p>
 
           <div style={{ marginTop: 24, display: 'flex', justifyContent: 'center' }}>
@@ -65,13 +80,13 @@ export default function TermsPage() {
               href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ar"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="رخصة المشاع الإبداعي CC BY-NC-SA 4.0"
+              aria-label={t.terms.ccAriaLabel}
               style={{ display: 'inline-block', padding: 8, background: '#fff', borderRadius: 4 }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="https://mirrors.creativecommons.org/presskit/buttons/88x31/svg/by-nc-sa.svg"
-                alt="CC BY-NC-SA 4.0"
+                alt={t.terms.ccBadgeAlt}
                 width={88}
                 height={31}
                 style={{ display: 'block' }}
@@ -91,7 +106,7 @@ export default function TermsPage() {
             marginBottom: 10,
           }}
         >
-          ماذا تعني رخصة المشاع الإبداعي؟
+          {t.terms.ccTitle}
         </div>
         <div
           style={{
@@ -101,24 +116,14 @@ export default function TermsPage() {
             color: 'var(--text-dim)',
           }}
         >
-          <div style={{ marginBottom: 16 }}>
-            <div style={{ color: 'var(--gold-bright)', fontWeight: 700, marginBottom: 4 }}>
-              BY — النسبة
+          {t.terms.ccItems.map((item, i) => (
+            <div key={i} style={i < t.terms.ccItems.length - 1 ? { marginBottom: 16 } : undefined}>
+              <div style={{ color: 'var(--gold-bright)', fontWeight: 700, marginBottom: 4 }}>
+                {item.label}
+              </div>
+              {item.desc}
             </div>
-            يحقّ لك استخدام العمل ومشاركته، بشرط ذكر المصدر الأصلي ورابط الرخصة.
-          </div>
-          <div style={{ marginBottom: 16 }}>
-            <div style={{ color: 'var(--gold-bright)', fontWeight: 700, marginBottom: 4 }}>
-              NC — غير تجاري
-            </div>
-            لا يجوز استخدام هذا العمل لأي غرض تجاري أو ربحي.
-          </div>
-          <div>
-            <div style={{ color: 'var(--gold-bright)', fontWeight: 700, marginBottom: 4 }}>
-              SA — الترخيص بالمثل
-            </div>
-            إن قمت بتعديل العمل أو البناء عليه، يجب أن توزّع العمل الجديد تحت نفس الرخصة.
-          </div>
+          ))}
         </div>
       </div>
 
@@ -132,7 +137,7 @@ export default function TermsPage() {
             marginBottom: 10,
           }}
         >
-          آداب اللعب
+          {t.terms.ethicsTitle}
         </div>
         <div
           style={{
@@ -142,7 +147,7 @@ export default function TermsPage() {
             color: 'var(--text-dim)',
           }}
         >
-          باستخدامك لهذه اللعبة، توافق على احترام اللاعبين الآخرين والالتزام بروح اللعب النزيه. الكذب جزء من اللعبة، أما الإساءة فليست كذلك.
+          {t.terms.ethicsBody}
         </div>
       </div>
     </main>

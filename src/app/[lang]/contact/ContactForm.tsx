@@ -1,13 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { Arabesque } from '@/components/art/Icons';
+import { useI18n } from '@/i18n/client';
 
 const RECIPIENT = 'eng.moahmed.hadri@gmail.com';
 
-export default function ContactPage() {
-  const router = useRouter();
+export default function ContactForm() {
+  const { t } = useI18n();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [subject, setSubject] = useState('');
@@ -17,44 +16,22 @@ export default function ContactPage() {
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const lines = [
-      `الاسم: ${name}`,
-      `البريد: ${email}`,
+      `${t.contact.nameLabel}: ${name}`,
+      `${t.contact.emailLabel}: ${email}`,
       '',
       '---',
       '',
       message,
     ];
     const mailto = `mailto:${RECIPIENT}?subject=${encodeURIComponent(
-      subject || 'تواصل من لعبة الأسد الخفي'
+      subject || t.contact.defaultSubject
     )}&body=${encodeURIComponent(lines.join('\n'))}`;
     window.location.href = mailto;
     setSent(true);
   }
 
   return (
-    <main style={{ maxWidth: 640, margin: '0 auto', padding: '48px 24px', width: '100%' }}>
-      <button className="btn btn-ghost btn-sm" onClick={() => router.push('/')} style={{ marginBottom: 20 }}>
-        → عودة
-      </button>
-
-      <div className="h-display" style={{ fontSize: 56, fontWeight: 800, marginBottom: 6 }}>
-        تواصل للمساعدة
-      </div>
-      <Arabesque width={420} />
-
-      <div
-        className="fade-up"
-        style={{
-          margin: '32px 0 24px',
-          fontFamily: 'var(--font-body)',
-          fontSize: 16,
-          lineHeight: 2,
-          color: 'var(--text-dim)',
-        }}
-      >
-        هل تواجه مشكلة في اللعبة، أو لديك اقتراح، أو مجرّد كلمة طيبة؟ أرسل رسالتك من هنا وستصلنا مباشرة.
-      </div>
-
+    <>
       <form
         onSubmit={handleSubmit}
         className="fade-up surface"
@@ -65,48 +42,48 @@ export default function ContactPage() {
           gap: 16,
         }}
       >
-        <Field label="الاسم" required>
+        <Field label={t.contact.nameLabel} required>
           <input
             className="input"
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="اسمك"
+            placeholder={t.contact.namePlaceholder}
             required
             maxLength={80}
           />
         </Field>
 
-        <Field label="البريد الإلكتروني" required>
+        <Field label={t.contact.emailLabel} required>
           <input
             className="input"
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@example.com"
+            placeholder={t.contact.emailPlaceholder}
             dir="ltr"
             required
             maxLength={120}
           />
         </Field>
 
-        <Field label="الموضوع">
+        <Field label={t.contact.subjectLabel}>
           <input
             className="input"
             type="text"
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
-            placeholder="اكتب موضوعًا مختصرًا"
+            placeholder={t.contact.subjectPlaceholder}
             maxLength={120}
           />
         </Field>
 
-        <Field label="الرسالة" required>
+        <Field label={t.contact.messageLabel} required>
           <textarea
             className="input"
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            placeholder="اكتب رسالتك هنا…"
+            placeholder={t.contact.messagePlaceholder}
             required
             rows={6}
             maxLength={4000}
@@ -115,7 +92,7 @@ export default function ContactPage() {
         </Field>
 
         <button type="submit" className="btn btn-primary btn-lg" style={{ marginTop: 8 }}>
-          إرسال الرسالة
+          {t.contact.submit}
         </button>
 
         {sent && (
@@ -129,7 +106,7 @@ export default function ContactPage() {
               marginTop: 4,
             }}
           >
-            فُتِح برنامج البريد لديك — أكمل الإرسال من هناك.
+            {t.contact.sentNotice}
           </div>
         )}
       </form>
@@ -144,7 +121,7 @@ export default function ContactPage() {
           lineHeight: 2,
         }}
       >
-        أو راسلنا مباشرة على{' '}
+        {t.contact.directPrefix}{' '}
         <a
           href={`mailto:${RECIPIENT}`}
           dir="ltr"
@@ -159,7 +136,7 @@ export default function ContactPage() {
           {RECIPIENT}
         </a>
       </div>
-    </main>
+    </>
   );
 }
 

@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useI18n } from '@/i18n/client';
 
 interface ChatMessage {
   id: string;
@@ -22,6 +23,7 @@ interface ChatBoxProps {
  * ChatBox — in-game text chat for online multiplayer discussion.
  */
 export function ChatBox({ messages, onSend, myPlayerId, isAlive }: ChatBoxProps) {
+  const { t } = useI18n();
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState('');
   const [unread, setUnread] = useState(0);
@@ -91,7 +93,7 @@ export function ChatBox({ messages, onSend, myPlayerId, isAlive }: ChatBoxProps)
           >
             {/* Header */}
             <div className="flex items-center justify-between px-4 py-3 border-b border-white/10">
-              <span className="font-bold text-sm">المحادثة</span>
+              <span className="font-bold text-sm">{t.chat.header}</span>
               <button
                 onClick={() => setIsOpen(false)}
                 className="text-text-light/40 hover:text-text-light text-lg cursor-pointer"
@@ -104,7 +106,7 @@ export function ChatBox({ messages, onSend, myPlayerId, isAlive }: ChatBoxProps)
             <div ref={scrollRef} className="flex-1 overflow-y-auto p-3 space-y-2">
               {messages.length === 0 && (
                 <p className="text-center text-text-light/20 text-sm py-8">
-                  لا توجد رسائل بعد
+                  {t.chat.empty}
                 </p>
               )}
               {messages.map((msg) => {
@@ -118,7 +120,7 @@ export function ChatBox({ messages, onSend, myPlayerId, isAlive }: ChatBoxProps)
                   >
                     <div className="flex items-center gap-2">
                       <span className="text-[10px] text-text-light/30 mb-0.5">
-                        {isMe ? 'أنت' : msg.name}
+                        {isMe ? t.chat.you : msg.name}
                       </span>
                       <span className="text-[9px] text-text-light/15 mb-0.5">
                         {new Date(msg.timestamp).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })}
@@ -147,7 +149,7 @@ export function ChatBox({ messages, onSend, myPlayerId, isAlive }: ChatBoxProps)
                       value={input}
                       onChange={(e) => setInput(e.target.value)}
                       onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-                      placeholder="اكتب رسالة..."
+                      placeholder={t.chat.placeholder}
                       maxLength={200}
                       className="w-full py-2 px-3 rounded-lg bg-white/5 border border-white/10
                                  text-sm text-white placeholder-white/20
@@ -172,7 +174,7 @@ export function ChatBox({ messages, onSend, myPlayerId, isAlive }: ChatBoxProps)
                 </div>
               ) : (
                 <p className="text-center text-text-light/20 text-xs py-2">
-                  تم اعتقالك — لا يمكنك الكتابة
+                  {t.chat.arrested}
                 </p>
               )}
             </div>

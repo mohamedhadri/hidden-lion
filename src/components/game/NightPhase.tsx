@@ -5,18 +5,13 @@ import { PlayerPrivateState, Role } from '@/engine/types';
 import { RoleCard } from './RoleCard';
 import { CardBack } from './CardBack';
 import { useSound } from '@/hooks/useSound';
+import { useI18n } from '@/i18n/client';
 
 interface NightPhaseProps {
   privateState: PlayerPrivateState | null;
   playerName: string;
   onContinue: () => void;
 }
-
-const ROLE_DESC: Record<Role, string> = {
-  [Role.HIDDEN_LION]: 'أنت الأسد الخفي. اختبئ بين الثوار حتى تصل إلى رئاسة المجلس.',
-  [Role.LOYALIST]: 'أنت موالٍ للنظام. تعرف بقية الموالين والأسد. مرّر الإجراءات القمعية واحمِ الأسد.',
-  [Role.OPPOSITION]: 'أنت من الثوار. لا تعرف أحدًا. صوّت بحكمة، واكشف الأسد قبل وصوله إلى السلطة.',
-};
 
 /**
  * NightPhase — two-step identity reveal.
@@ -26,6 +21,7 @@ const ROLE_DESC: Record<Role, string> = {
 export function NightPhase({ privateState, playerName, onContinue }: NightPhaseProps) {
   const [revealed, setRevealed] = useState(false);
   const { play } = useSound();
+  const { t } = useI18n();
 
   if (!privateState) return null;
 
@@ -51,12 +47,12 @@ export function NightPhase({ privateState, playerName, onContinue }: NightPhaseP
         gap: 'var(--gap-stack)',
       }}
     >
-      <div className="chip chip-gold fade-up">الاجتماع السري</div>
+      <div className="chip chip-gold fade-up">{t.night.chip}</div>
       <h2
         className="h-display fade-up fade-up-1"
         style={{ fontSize: 'var(--fs-display-lg)', fontWeight: 700, margin: 0, textAlign: 'center' }}
       >
-        مرحبًا <span style={{ color: 'var(--gold-bright)' }}>{playerName}</span>
+        {t.night.greeting} <span style={{ color: 'var(--gold-bright)' }}>{playerName}</span>
       </h2>
 
       {!revealed ? (
@@ -71,7 +67,7 @@ export function NightPhase({ privateState, playerName, onContinue }: NightPhaseP
               fontSize: 14,
             }}
           >
-            تأكّد ألّا أحد ينظر، ثم اكشف هويّتك.
+            {t.night.revealInstruction}
           </p>
           <button
             type="button"
@@ -84,7 +80,7 @@ export function NightPhase({ privateState, playerName, onContinue }: NightPhaseP
               border: 'none',
               borderRadius: 'var(--r-card)',
             }}
-            aria-label="اكشف هويّتي"
+            aria-label={t.night.revealBtn}
           >
             <CardBack size="lg" />
           </button>
@@ -92,7 +88,7 @@ export function NightPhase({ privateState, playerName, onContinue }: NightPhaseP
             className="btn btn-primary btn-lg fade-up fade-up-3"
             onClick={reveal}
           >
-            اكشف هويّتي
+            {t.night.revealBtn}
           </button>
         </>
       ) : (
@@ -110,7 +106,7 @@ export function NightPhase({ privateState, playerName, onContinue }: NightPhaseP
               fontSize: 15,
             }}
           >
-            {ROLE_DESC[role]}
+            {t.night.roleDesc[role]}
           </p>
           {allies.length > 0 && (
             <div
@@ -133,7 +129,7 @@ export function NightPhase({ privateState, playerName, onContinue }: NightPhaseP
                     flexShrink: 0,
                   }}
                 >
-                  {isLion ? 'مواليوك يعرفونك' : 'حلفاؤك من النظام'}
+                  {isLion ? t.night.alliesLion : t.night.alliesLoyalist}
                 </div>
                 <div
                   style={{
@@ -166,7 +162,7 @@ export function NightPhase({ privateState, playerName, onContinue }: NightPhaseP
                 onContinue();
               }}
             >
-              أخفِ وانتقل
+              {t.night.continueBtn}
             </button>
           </div>
         </>

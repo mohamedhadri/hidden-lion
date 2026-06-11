@@ -2,11 +2,13 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useI18n } from '@/i18n/client';
 
 type LobbyMode = 'select' | 'create' | 'join';
 
 export default function LobbyPage() {
   const router = useRouter();
+  const { t, href } = useI18n();
   const [mode, setMode] = useState<LobbyMode>('select');
   const [playerName, setPlayerName] = useState('');
   const [roomCode, setRoomCode] = useState('');
@@ -14,27 +16,27 @@ export default function LobbyPage() {
 
   const handleCreate = () => {
     if (!playerName.trim()) {
-      setError('أدخل اسمك');
+      setError(t.lobby.errorNoName);
       return;
     }
     const params = new URLSearchParams({ name: playerName.trim(), host: 'true' });
-    router.push(`/game/new?${params.toString()}`);
+    router.push(href(`/game/new?${params.toString()}`));
   };
 
   const handleJoin = () => {
     if (!playerName.trim()) {
-      setError('أدخل اسمك');
+      setError(t.lobby.errorNoName);
       return;
     }
     if (!roomCode.trim() || roomCode.trim().length !== 6) {
-      setError('أدخل رمز الغرفة (٦ أحرف)');
+      setError(t.lobby.errorNoCode);
       return;
     }
     const params = new URLSearchParams({
       name: playerName.trim(),
       code: roomCode.trim().toUpperCase(),
     });
-    router.push(`/game/${roomCode.trim().toUpperCase()}?${params.toString()}`);
+    router.push(href(`/game/${roomCode.trim().toUpperCase()}?${params.toString()}`));
   };
 
   return (
@@ -45,17 +47,17 @@ export default function LobbyPage() {
       <div style={{ width: '100%', maxWidth: 460 }}>
         <button
           className="btn btn-ghost btn-sm"
-          onClick={() => (mode === 'select' ? router.push('/') : setMode('select'))}
+          onClick={() => (mode === 'select' ? router.push(href('/')) : setMode('select'))}
           style={{ marginBottom: 28 }}
         >
-          → عودة
+          {t.common.back}
         </button>
 
         {mode === 'select' && (
           <div className="fade-up">
-            <div className="eyebrow">الغرفة</div>
+            <div className="eyebrow">{t.lobby.eyebrow}</div>
             <h1 className="h-display" style={{ fontSize: 40, fontWeight: 800, margin: '10px 0 24px' }}>
-              اللعب أونلاين
+              {t.lobby.heading}
             </h1>
 
             <div className="hairline" style={{ margin: '0 0 24px' }} />
@@ -69,9 +71,9 @@ export default function LobbyPage() {
                 }}
                 style={{ width: '100%' }}
               >
-                أنشئ غرفة جديدة
+                {t.lobby.btnCreate}
                 <span style={{ fontSize: 12, opacity: 0.75, fontWeight: 500, marginInlineStart: 8 }}>
-                  أنت المضيف — شارك الرمز مع أصدقائك
+                  {t.lobby.btnCreateHint}
                 </span>
               </button>
               <button
@@ -82,9 +84,9 @@ export default function LobbyPage() {
                 }}
                 style={{ width: '100%' }}
               >
-                انضم لغرفة
+                {t.lobby.btnJoin}
                 <span style={{ fontSize: 12, opacity: 0.7, fontWeight: 500, marginInlineStart: 8 }}>
-                  أدخل رمز الغرفة للانضمام
+                  {t.lobby.btnJoinHint}
                 </span>
               </button>
             </div>
@@ -93,15 +95,15 @@ export default function LobbyPage() {
 
         {mode === 'create' && (
           <div className="fade-up">
-            <div className="eyebrow">إنشاء غرفة</div>
+            <div className="eyebrow">{t.lobby.createEyebrow}</div>
             <h1 className="h-display" style={{ fontSize: 40, fontWeight: 800, margin: '10px 0 24px' }}>
-              أنشئ غرفة
+              {t.lobby.createHeading}
             </h1>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               <label style={{ display: 'block' }}>
                 <span style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 8, display: 'block' }}>
-                  اسمك
+                  {t.lobby.nameLabel}
                 </span>
                 <input
                   className="input"
@@ -111,7 +113,7 @@ export default function LobbyPage() {
                     setPlayerName(e.target.value);
                     setError('');
                   }}
-                  placeholder="أدخل اسمك..."
+                  placeholder={t.lobby.namePlaceholder}
                   maxLength={20}
                   dir="rtl"
                 />
@@ -120,7 +122,7 @@ export default function LobbyPage() {
               {error && <p style={{ color: 'var(--regime)', fontSize: 14 }}>{error}</p>}
 
               <button className="btn btn-primary btn-lg" onClick={handleCreate} style={{ width: '100%', marginTop: 8 }}>
-                ابدأ الغرفة
+                {t.lobby.btnStartRoom}
               </button>
             </div>
           </div>
@@ -128,15 +130,15 @@ export default function LobbyPage() {
 
         {mode === 'join' && (
           <div className="fade-up">
-            <div className="eyebrow">انضمام</div>
+            <div className="eyebrow">{t.lobby.joinEyebrow}</div>
             <h1 className="h-display" style={{ fontSize: 40, fontWeight: 800, margin: '10px 0 24px' }}>
-              انضم لغرفة
+              {t.lobby.joinHeading}
             </h1>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               <label style={{ display: 'block' }}>
                 <span style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 8, display: 'block' }}>
-                  اسمك
+                  {t.lobby.nameLabel}
                 </span>
                 <input
                   className="input"
@@ -146,7 +148,7 @@ export default function LobbyPage() {
                     setPlayerName(e.target.value);
                     setError('');
                   }}
-                  placeholder="أدخل اسمك..."
+                  placeholder={t.lobby.namePlaceholder}
                   maxLength={20}
                   dir="rtl"
                 />
@@ -154,7 +156,7 @@ export default function LobbyPage() {
 
               <label style={{ display: 'block' }}>
                 <span style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 8, display: 'block' }}>
-                  رمز الغرفة
+                  {t.lobby.codeLabel}
                 </span>
                 <input
                   className="input"
@@ -164,7 +166,7 @@ export default function LobbyPage() {
                     setRoomCode(e.target.value.toUpperCase());
                     setError('');
                   }}
-                  placeholder="A3X9K7"
+                  placeholder={t.lobby.codePlaceholder}
                   maxLength={6}
                   dir="ltr"
                   style={{
@@ -179,7 +181,7 @@ export default function LobbyPage() {
               {error && <p style={{ color: 'var(--regime)', fontSize: 14 }}>{error}</p>}
 
               <button className="btn btn-primary btn-lg" onClick={handleJoin} style={{ width: '100%', marginTop: 8 }}>
-                انضم للغرفة
+                {t.lobby.btnJoinRoom}
               </button>
             </div>
           </div>

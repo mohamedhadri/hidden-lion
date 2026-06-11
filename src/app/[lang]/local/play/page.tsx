@@ -4,8 +4,7 @@ import { useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { useLocalGame, LocalSeat } from '@/hooks/useLocalGame';
-import { GamePhase } from '@/engine/types';
-import { PHASE_NAMES } from '@/lib/constants';
+import { GamePhase, Role } from '@/engine/types';
 import { GameBoard } from '@/components/game/GameBoard';
 import { PlayerCircle } from '@/components/game/PlayerCircle';
 import { NightPhase } from '@/components/game/NightPhase';
@@ -15,6 +14,9 @@ import { ExecutiveAction } from '@/components/game/ExecutiveAction';
 import { GameOverScreen } from '@/components/game/GameOverScreen';
 import { PassDeviceScreen } from '@/components/game/PassDeviceScreen';
 import { useSound } from '@/hooks/useSound';
+import { useI18n } from '@/i18n/client';
+import { fmt } from '@/i18n/fmt';
+import { recordGame } from '@/lib/stats';
 
 /** Read seats from sessionStorage; legacy 'localPlayers' becomes all-human seats. */
 function readStoredSeats(): LocalSeat[] | null {
@@ -33,6 +35,7 @@ function readStoredSeats(): LocalSeat[] | null {
  */
 export default function LocalPlayPage() {
   const router = useRouter();
+  const { t, href } = useI18n();
   const game = useLocalGame();
   const { play, stop } = useSound();
   const initializedRef = useRef(false);
@@ -41,17 +44,34 @@ export default function LocalPlayPage() {
   const [nightPlayerIndex, setNightPlayerIndex] = useState(0);
   const [nightRevealed, setNightRevealed] = useState(false);
 
+  // Record each finished game once into device-local stats.
+  const recordedRef = useRef(false);
+  useEffect(() => {
+    const state = game.gameState;
+    if (!state || state.phase !== GamePhase.GAME_OVER || !state.winner || !state.winReason) return;
+    if (recordedRef.current) return;
+    recordedRef.current = true;
+    const roles = game.getAllRoles();
+    const lionId = Object.keys(roles).find(id => roles[id] === Role.HIDDEN_LION);
+    recordGame({
+      players: state.playerCount,
+      winner: state.winner,
+      reason: state.winReason,
+      lionName: state.players.find(p => p.id === lionId)?.name,
+    });
+  }, [game]);
+
   // Initialize game from sessionStorage
   useEffect(() => {
     if (initializedRef.current) return;
     const seats = readStoredSeats();
     if (!seats) {
-      router.push('/local');
+      router.push(href('/local'));
       return;
     }
     game.startGame(seats);
     initializedRef.current = true;
-  }, [router, game]);
+  }, [router, game, href]);
 
   // Scroll to top when the phase changes so the new UI is fully visible on mobile.
   useEffect(() => {
@@ -153,15 +173,16 @@ export default function LocalPlayPage() {
         onPlayAgain={() => {
           const seats = readStoredSeats();
           if (!seats) {
-            router.push('/local');
+            router.push(href('/local'));
             return;
           }
           // Same players, fresh shuffle of roles, deck, and presidency.
           game.startGame(seats);
+          recordedRef.current = false;
           setNightPlayerIndex(0);
           setNightRevealed(false);
         }}
-        onExit={() => router.push('/')}
+        onExit={() => router.push(href('/'))}
       />
     );
   }
@@ -178,12 +199,12 @@ export default function LocalPlayPage() {
     if (!votingPlayer) {
       return (
         <main className="flex-1 flex flex-col items-center justify-center p-6">
-          <div className="eyebrow">التصويت على الحكومة</div>
+          <div className="eyebrow">{t.voting.eyebrow}</div>
           <div
             className="h-display pulse-glow"
             style={{ fontSize: 24, marginTop: 14, color: 'var(--text-muted)' }}
           >
-            🤖 الروبوتات تصوّت...
+            {t.play.robotsVoting}
           </div>
         </main>
       );
@@ -203,7 +224,7 @@ export default function LocalPlayPage() {
       <main className="flex-1 flex flex-col items-center justify-center p-6">
         <div className="w-full max-w-md mx-auto">
           <p className="text-center text-sm text-text-light/40 mb-2">
-            تصويت: <span className="text-gold-accent">{votingPlayer.name}</span>
+            {t.play.votingPrefix} <span className="text-gold-accent">{votingPlayer.name}</span>
           </p>
           <VotingPanel
             candidateName={candidate?.name || ''}
@@ -253,7 +274,7 @@ export default function LocalPlayPage() {
       {/* Local mode indicator */}
       <div className="text-center mb-2">
         <span className="text-xs bg-gold-accent/10 text-gold-accent px-3 py-1 rounded-full">
-          اللعب المحلي — دور: {gs.players.find(p => p.id === game.currentPlayerId)?.name}
+          {fmt(t.play.turnIndicator, { name: gs.players.find(p => p.id === game.currentPlayerId)?.name || '' })}
         </span>
       </div>
 
@@ -269,11 +290,11 @@ export default function LocalPlayPage() {
 
       {/* Phase banner */}
       <div className="text-center my-3 py-2 px-4 rounded-lg bg-white/5">
-        <p className="text-sm font-bold text-gold-accent">{PHASE_NAMES[gs.phase]}</p>
+        <p className="text-sm font-bold text-gold-accent">{t.game.phases[gs.phase]}</p>
         {president && (
           <p className="text-sm text-text-light/40">
-            الرئيس: <span className="text-gold-accent">👑 {president.name}</span>
-            {candidate && <> | المجلس: <span className="text-revolution-accent">⚖️ {candidate.name}</span></>}
+            {t.play.presidentLabel} <span className="text-gold-accent">👑 {president.name}</span>
+            {candidate && <> | {t.play.councilLabel} <span className="text-revolution-accent">⚖️ {candidate.name}</span></>}
           </p>
         )}
       </div>
@@ -282,7 +303,7 @@ export default function LocalPlayPage() {
       {activeBotName && (
         <div className="text-center my-3 py-3 px-4 rounded-lg bg-white/5">
           <p className="pulse-glow" style={{ fontSize: 16, color: 'var(--text-muted)', margin: 0 }}>
-            🤖 <span style={{ color: 'var(--gold-bright)' }}>{activeBotName}</span> يفكر...
+            {fmt(t.play.botThinking, { name: activeBotName })}
           </p>
         </div>
       )}
@@ -292,7 +313,7 @@ export default function LocalPlayPage() {
         {/* NOMINATION */}
         {gs.phase === GamePhase.ELECTION_NOMINATION && isPresident && (
           <div className="w-full space-y-4 text-center">
-            <p className="text-xl font-bold">اختر رئيس المجلس الوطني</p>
+            <p className="text-xl font-bold">{t.play.nominationHeading}</p>
             <PlayerCircle
               players={gs.players}
               presidentId={gs.presidentId}
@@ -303,7 +324,7 @@ export default function LocalPlayPage() {
                   && (gs.playerCount <= 5 || p.id !== gs.prevPresidentId))
                 .map(p => p.id)}
               onPlayerClick={(id) => game.nominateCouncil(id)}
-              hint="اللاعبون المُضيئون فقط قابلون للترشيح. الرئيس السابق ورئيس المجلس السابق غير مؤهّلين هذه الجولة."
+              hint={t.play.nominationHint}
             />
           </div>
         )}
@@ -348,16 +369,16 @@ export default function LocalPlayPage() {
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
             className="w-full space-y-6 text-center">
             <div className="text-4xl">🛡️</div>
-            <p className="text-xl font-bold text-gold-accent">حق النقض</p>
-            <p className="text-text-light/40">رئيس المجلس يطلب استخدام حق النقض</p>
+            <p className="text-xl font-bold text-gold-accent">{t.play.vetoTitle}</p>
+            <p className="text-text-light/40">{t.play.vetoSubtitle}</p>
             <div className="flex gap-4 justify-center">
               <button onClick={() => game.respondVeto(true)}
                 className="py-3 px-6 rounded-xl bg-revolution-primary hover:bg-revolution-accent font-bold transition cursor-pointer">
-                أوافق
+                {t.play.vetoApprove}
               </button>
               <button onClick={() => game.respondVeto(false)}
                 className="py-3 px-6 rounded-xl bg-regime-primary hover:bg-regime-accent font-bold transition cursor-pointer">
-                أرفض
+                {t.play.vetoReject}
               </button>
             </div>
           </motion.div>

@@ -2,6 +2,7 @@
 
 import { ReactNode, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useI18n } from '@/i18n/client';
 
 type ModalSize = 'sm' | 'md' | 'lg';
 
@@ -23,6 +24,7 @@ const sizeStyles: Record<ModalSize, string> = {
  * Modal — centered overlay with backdrop blur.
  */
 export function Modal({ isOpen, onClose, children, size = 'md', className = '' }: ModalProps) {
+  const { t } = useI18n();
   useEffect(() => {
     if (!isOpen || !onClose) return;
     const handler = (e: KeyboardEvent) => {
@@ -65,7 +67,7 @@ export function Modal({ isOpen, onClose, children, size = 'md', className = '' }
             {onClose && (
               <button
                 onClick={onClose}
-                aria-label="إغلاق"
+                aria-label={t.modal.close}
                 className="absolute top-3 left-3 w-8 h-8 rounded-full
                            flex items-center justify-center
                            text-text-light/40 hover:text-text-light hover:bg-white/10

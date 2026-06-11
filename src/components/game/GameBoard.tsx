@@ -2,6 +2,11 @@
 
 import Image from 'next/image';
 import { DoubleChevron, WheatSprig } from '@/components/art/Icons';
+import { useI18n } from '@/i18n/client';
+import { fmt } from '@/i18n/fmt';
+import type { Dictionary } from '@/i18n/dictionaries/ar';
+
+type BoardDict = Dictionary['board'];
 
 interface GameBoardProps {
   greenEnacted: number;
@@ -40,23 +45,23 @@ export function GameBoard({
   );
 }
 
-function nizamPowerLegend(playerCount: number): { slot: number; label: string }[] {
+function nizamPowerLegend(playerCount: number, board: BoardDict): { slot: number; label: string }[] {
   const items: { slot: number; label: string }[] = [];
   for (let i = 0; i < 6; i++) {
-    const label = nizamPowerAtSlot(playerCount, i);
+    const label = nizamPowerAtSlot(playerCount, i, board);
     if (label) items.push({ slot: i + 1, label });
   }
   return items;
 }
 
-function nizamPowerAtSlot(playerCount: number, slotIdx: number): string {
+function nizamPowerAtSlot(playerCount: number, slotIdx: number, board: BoardDict): string {
   if (playerCount <= 6) {
-    return ['', '', 'فحص الكومة', 'اعتقال', 'اعتقال + فيتو', ''][slotIdx] || '';
+    return ['', '', board.powerPeek, board.powerArrest, board.powerArrestVeto, ''][slotIdx] || '';
   }
   if (playerCount <= 8) {
-    return ['', 'التحقّق', 'انتخاب خاص', 'اعتقال', 'اعتقال + فيتو', ''][slotIdx] || '';
+    return ['', board.powerInvestigate, board.powerSpecial, board.powerArrest, board.powerArrestVeto, ''][slotIdx] || '';
   }
-  return ['التحقّق', 'التحقّق', 'انتخاب خاص', 'اعتقال', 'اعتقال + فيتو', ''][slotIdx] || '';
+  return [board.powerInvestigate, board.powerInvestigate, board.powerSpecial, board.powerArrest, board.powerArrestVeto, ''][slotIdx] || '';
 }
 
 interface PolicyTrackProps {
@@ -67,14 +72,15 @@ interface PolicyTrackProps {
 }
 
 function PolicyTrack({ type, count, total, playerCount }: PolicyTrackProps) {
+  const { t } = useI18n();
   const isThawra = type === 'thawra';
-  const title = isThawra ? 'المسار الثوري' : 'المسار القمعي';
-  const subtitle = isThawra ? 'مطالب شعبيّة — ٥ تُنهي النزاع' : 'إجراءات النظام — ٦ تعيد الديكتاتورية';
+  const title = isThawra ? t.board.thawraTitle : t.board.nizamTitle;
+  const subtitle = isThawra ? t.board.thawraSubtitle : t.board.nizamSubtitle;
   const accent = isThawra ? 'var(--revolution)' : 'var(--regime)';
   const glow = isThawra ? 'var(--revolution-glow)' : 'var(--regime-glow)';
   const boardBg = isThawra ? '#2f6f51' : '#b13b35';
   const boardBgDark = isThawra ? '#1e4a37' : '#791f1f';
-  const legend = !isThawra ? nizamPowerLegend(playerCount) : [];
+  const legend = !isThawra ? nizamPowerLegend(playerCount, t.board) : [];
 
   return (
     <div
@@ -146,16 +152,16 @@ function PolicyTrack({ type, count, total, playerCount }: PolicyTrackProps) {
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             <DoubleChevron />
-            <span>كومة السحب</span>
+            <span>{t.board.drawPile}</span>
           </div>
           <div
             className="desktop-only"
             style={{ fontFamily: 'var(--font-body)', fontSize: 10, letterSpacing: '0.3em', opacity: 0.75 }}
           >
-            SYRIAN YOUTH ASSEMBLY
+            {t.board.assembly}
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <span>كومة الإهمال</span>
+            <span>{t.board.discardPile}</span>
             <DoubleChevron flip />
           </div>
         </div>
@@ -194,7 +200,7 @@ function PolicyTrack({ type, count, total, playerCount }: PolicyTrackProps) {
             const slotNumber = i + 1;
             const isFilled = slotNumber <= count;
             const isFinal = slotNumber === total;
-            const powerTxt = !isThawra ? nizamPowerAtSlot(playerCount, slotNumber - 1) : '';
+            const powerTxt = !isThawra ? nizamPowerAtSlot(playerCount, slotNumber - 1, t.board) : '';
 
             return (
               <div
@@ -290,7 +296,7 @@ function PolicyTrack({ type, count, total, playerCount }: PolicyTrackProps) {
                           fontWeight: 800,
                         }}
                       >
-                        {isThawra ? 'النصر' : 'الديكتاتورية'}
+                        {isThawra ? t.board.victory : t.board.dictatorship}
                       </div>
                     )}
                     {powerTxt && (
@@ -373,7 +379,7 @@ function PolicyTrack({ type, count, total, playerCount }: PolicyTrackProps) {
           }}
         >
           <DoubleChevron />
-          <span>{isThawra ? 'الجمعيّة الشعبيّة — إثبات الوعي' : 'مجلس الشعب — قمع المعارضة'}</span>
+          <span>{isThawra ? t.board.thawraFooter : t.board.nizamFooter}</span>
           <DoubleChevron flip />
         </div>
       </div>
@@ -382,6 +388,7 @@ function PolicyTrack({ type, count, total, playerCount }: PolicyTrackProps) {
 }
 
 function ElectionTracker({ value }: { value: number }) {
+  const { t } = useI18n();
   return (
     <div
       className="surface"
@@ -393,9 +400,9 @@ function ElectionTracker({ value }: { value: number }) {
       }}
     >
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div className="eyebrow">مؤشّر الفوضى</div>
+        <div className="eyebrow">{t.board.chaosEyebrow}</div>
         <div className="h-display" style={{ fontSize: 'var(--board-title-fs)', marginTop: 2, color: 'var(--text)' }}>
-          {value < 3 ? `${3 - value} جولات قبل الفوضى` : 'الفوضى مشتعلة!'}
+          {value < 3 ? fmt(t.board.chaosCountdown, { count: 3 - value }) : t.board.chaosActive}
         </div>
       </div>
       <div style={{ display: 'flex', gap: 8 }}>

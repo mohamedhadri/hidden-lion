@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { CardType } from '@/engine/types';
 import { PolicyCard } from './PolicyCard';
 import { useSound } from '@/hooks/useSound';
+import { useI18n } from '@/i18n/client';
 
 interface PresidentViewProps {
   cards: CardType[];
@@ -13,6 +14,7 @@ interface PresidentViewProps {
 export function PresidentLegislativeView({ cards, onDiscard }: PresidentViewProps) {
   const [selected, setSelected] = useState<number | null>(null);
   const { play } = useSound();
+  const { t } = useI18n();
 
   return (
     <div
@@ -26,9 +28,9 @@ export function PresidentLegislativeView({ cards, onDiscard }: PresidentViewProp
         alignItems: 'center',
       }}
     >
-      <div className="eyebrow">الجلسة التشريعية</div>
+      <div className="eyebrow">{t.legislative.eyebrow}</div>
       <div className="h-display" style={{ fontSize: 'var(--fs-display-md)', fontWeight: 700 }}>
-        أنت الرئيس — استبعد بطاقة
+        {t.legislative.presidentTitle}
       </div>
       <div
         style={{
@@ -39,7 +41,7 @@ export function PresidentLegislativeView({ cards, onDiscard }: PresidentViewProp
           lineHeight: 1.7,
         }}
       >
-        اختر بطاقة للاستبعاد. سيتم تمرير البطاقتين المتبقيتين إلى رئيس المجلس.
+        {t.legislative.presidentInstruction}
       </div>
 
       <div
@@ -75,7 +77,7 @@ export function PresidentLegislativeView({ cards, onDiscard }: PresidentViewProp
         }}
         style={{ marginTop: 14 }}
       >
-        {selected !== null ? 'استبعد البطاقة' : 'اختر بطاقة'}
+        {selected !== null ? t.legislative.discardBtn : t.legislative.pickCardBtn}
       </button>
     </div>
   );
@@ -91,6 +93,7 @@ interface CouncilViewProps {
 export function CouncilLegislativeView({ cards, vetoUnlocked, onDiscard, onVeto }: CouncilViewProps) {
   const [selected, setSelected] = useState<number | null>(null);
   const { play } = useSound();
+  const { t } = useI18n();
 
   // onDiscard receives the index of the card to DISCARD;
   // the enacted card is the one NOT selected.
@@ -108,9 +111,9 @@ export function CouncilLegislativeView({ cards, vetoUnlocked, onDiscard, onVeto 
         alignItems: 'center',
       }}
     >
-      <div className="eyebrow">الجلسة التشريعية</div>
+      <div className="eyebrow">{t.legislative.eyebrow}</div>
       <div className="h-display" style={{ fontSize: 'var(--fs-display-md)', fontWeight: 700 }}>
-        أنت رئيس المجلس — أقرّ بطاقة
+        {t.legislative.councilTitle}
       </div>
       <div
         style={{
@@ -121,7 +124,7 @@ export function CouncilLegislativeView({ cards, vetoUnlocked, onDiscard, onVeto 
           lineHeight: 1.7,
         }}
       >
-        اختر البطاقة التي تريد استبعادها — البطاقة الأخرى ستُقرّ كقانون.
+        {t.legislative.councilInstruction}
       </div>
 
       <div
@@ -149,11 +152,11 @@ export function CouncilLegislativeView({ cards, vetoUnlocked, onDiscard, onVeto 
 
       {selected !== null && enactedIndex !== null && (
         <div style={{ fontSize: 13, color: 'var(--text-dim)' }}>
-          <span style={{ color: 'var(--regime)' }}>استبعاد:</span>{' '}
-          {cards[selected] === CardType.PEOPLES_DEMAND ? 'مطلب شعبي' : 'إجراء قمعي'}
+          <span style={{ color: 'var(--regime)' }}>{t.legislative.discardLabel}</span>{' '}
+          {cards[selected] === CardType.PEOPLES_DEMAND ? t.legislative.cardGreen : t.legislative.cardRed}
           {' · '}
-          <span style={{ color: 'var(--revolution)' }}>إقرار:</span>{' '}
-          {cards[enactedIndex] === CardType.PEOPLES_DEMAND ? 'مطلب شعبي' : 'إجراء قمعي'}
+          <span style={{ color: 'var(--revolution)' }}>{t.legislative.enactLabel}</span>{' '}
+          {cards[enactedIndex] === CardType.PEOPLES_DEMAND ? t.legislative.cardGreen : t.legislative.cardRed}
         </div>
       )}
 
@@ -167,18 +170,18 @@ export function CouncilLegislativeView({ cards, vetoUnlocked, onDiscard, onVeto 
             onDiscard(selected);
           }}
         >
-          أقرّ القانون
+          {t.legislative.enactBtn}
         </button>
         {vetoUnlocked && (
           <button className="btn btn-ghost" onClick={onVeto}>
-            اقترح حق النقض
+            {t.legislative.vetoBtn}
           </button>
         )}
       </div>
 
       {vetoUnlocked && (
         <div style={{ fontSize: 12, color: 'var(--text-muted)', maxWidth: 480, lineHeight: 1.6 }}>
-          حق النقض متاح بعد ٥ إجراءات قمعية. يحتاج موافقة الرئيس.
+          {t.legislative.vetoHint}
         </div>
       )}
     </div>
@@ -186,14 +189,16 @@ export function CouncilLegislativeView({ cards, vetoUnlocked, onDiscard, onVeto 
 }
 
 export function WaitingForLegislative() {
+  const { t } = useI18n();
+
   return (
     <div style={{ textAlign: 'center', padding: '48px 0' }}>
-      <div className="eyebrow">الجلسة التشريعية</div>
+      <div className="eyebrow">{t.legislative.eyebrow}</div>
       <div
         className="h-display pulse-glow"
         style={{ fontSize: 24, marginTop: 14, color: 'var(--text-muted)' }}
       >
-        الرئيس ورئيس المجلس يتخذان القرار...
+        {t.legislative.waiting}
       </div>
     </div>
   );

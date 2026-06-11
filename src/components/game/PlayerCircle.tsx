@@ -2,6 +2,8 @@
 
 import Image from 'next/image';
 import { PublicPlayer } from '@/engine/types';
+import { useI18n } from '@/i18n/client';
+import { fmt } from '@/i18n/fmt';
 
 interface PlayerCircleProps {
   players: PublicPlayer[];
@@ -38,6 +40,7 @@ export function PlayerCircle({
   selectablePlayers,
   hint,
 }: PlayerCircleProps) {
+  const { t } = useI18n();
   const n = players.length;
   const size = 440;
   const center = size / 2;
@@ -93,7 +96,7 @@ export function PlayerCircle({
             className="h-display"
             style={{ fontSize: 13, letterSpacing: '0.22em', color: 'var(--gold-bright)', marginTop: 4 }}
           >
-            طاولة السلطة
+            {t.playerCircle.centerLabel}
           </div>
         </div>
 
@@ -150,11 +153,11 @@ export function PlayerCircle({
               disabled={!canClick}
               title={
                 isIneligible
-                  ? 'غير مؤهّل لهذه الجولة'
+                  ? t.playerCircle.ineligibleTitle
                   : !p.isAlive
-                    ? 'مُعتقَل'
+                    ? t.playerCircle.arrestedTitle
                     : canClick
-                      ? `رشّح ${p.name}`
+                      ? fmt(t.playerCircle.nominateTitle, { name: p.name })
                       : undefined
               }
               className={isSelectable ? 'pulse-glow' : undefined}
@@ -201,7 +204,7 @@ export function PlayerCircle({
                 {p.name}
                 {isMe && (
                   <span style={{ fontSize: 9, color: 'var(--gold-bright)', marginInlineStart: 4, fontWeight: 500 }}>
-                    (أنت)
+                    {t.playerCircle.youSuffix}
                   </span>
                 )}
               </div>
@@ -215,7 +218,7 @@ export function PlayerCircle({
                     color: isPres ? 'var(--gold-bright)' : '#f3b5af',
                   }}
                 >
-                  {isPres ? 'الرئيس' : 'المجلس'}
+                  {isPres ? t.playerCircle.presidentBadge : t.playerCircle.councilBadge}
                 </div>
               )}
               {isIneligible && (
@@ -228,7 +231,7 @@ export function PlayerCircle({
                     letterSpacing: '0.05em',
                   }}
                 >
-                  غير مؤهّل
+                  {t.playerCircle.ineligible}
                 </div>
               )}
 
@@ -340,7 +343,7 @@ export function PlayerCircle({
                   boxShadow: '0 0 8px var(--gold-bright)',
                 }}
               />
-              اضغط للاختيار
+              {t.playerCircle.pickLegend}
             </span>
             <span
               style={{
@@ -356,7 +359,7 @@ export function PlayerCircle({
               }}
             >
               <span style={{ color: 'var(--regime)', fontWeight: 800 }}>✕</span>
-              غير مؤهّل
+              {t.playerCircle.ineligible}
             </span>
           </div>
         </div>

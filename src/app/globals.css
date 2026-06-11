@@ -129,7 +129,7 @@
     padding: 0;
     background: var(--bg-0);
     color: var(--text);
-    direction: rtl;
+    /* direction comes from the html dir attribute (per-locale) */
     min-height: 100vh;
   }
 

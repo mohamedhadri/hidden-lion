@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { CardBack } from './CardBack';
+import { useI18n } from '@/i18n/client';
+import { fmt } from '@/i18n/fmt';
 
 interface PassDeviceScreenProps {
   nextPlayerName: string;
@@ -12,6 +14,7 @@ interface PassDeviceScreenProps {
  * Shown between player turns in pass-and-play mode.
  */
 export function PassDeviceScreen({ nextPlayerName, onReady }: PassDeviceScreenProps) {
+  const { t } = useI18n();
   const [confirmed, setConfirmed] = useState(false);
 
   useEffect(() => {
@@ -34,13 +37,13 @@ export function PassDeviceScreen({ nextPlayerName, onReady }: PassDeviceScreenPr
         background: 'var(--surface-overlay)',
       }}
     >
-      <div className="chip chip-gold fade-up">اللعب المحلي</div>
+      <div className="chip chip-gold fade-up">{t.passDevice.chip}</div>
 
       <div
         className="h-display fade-up fade-up-1"
         style={{ fontSize: 'var(--fs-display-md)', fontWeight: 600, color: 'var(--text-muted)' }}
       >
-        مرّر الجهاز إلى
+        {t.passDevice.passTo}
       </div>
       <div
         className="h-display fade-up fade-up-1"
@@ -72,7 +75,7 @@ export function PassDeviceScreen({ nextPlayerName, onReady }: PassDeviceScreenPr
           lineHeight: 1.7,
         }}
       >
-        تأكّد أنّ لا أحد غيرك يرى الشاشة
+        {t.passDevice.warning}
       </div>
 
       <div className="sticky-cta-mobile">
@@ -81,11 +84,11 @@ export function PassDeviceScreen({ nextPlayerName, onReady }: PassDeviceScreenPr
             className="btn btn-ghost btn-lg fade-up fade-up-3"
             onClick={() => setConfirmed(true)}
           >
-            أنا {nextPlayerName} — الجهاز عندي
+            {fmt(t.passDevice.confirmBtn, { name: nextPlayerName })}
           </button>
         ) : (
           <button className="btn btn-primary btn-lg fade-up" onClick={onReady}>
-            أنا مستعد — اعرض دوري
+            {t.passDevice.readyBtn}
           </button>
         )}
       </div>

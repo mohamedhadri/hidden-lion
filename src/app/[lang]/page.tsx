@@ -1,11 +1,27 @@
-'use client';
-
-import { useRouter } from 'next/navigation';
+import type { Metadata } from 'next';
+import Link from 'next/link';
 import Image from 'next/image';
+import { notFound } from 'next/navigation';
+import { hasLocale } from '@/i18n/config';
+import { getDictionary } from '@/i18n/get-dictionary';
+import { localeAlternates } from '@/i18n/seo';
 import LandingFooter from '@/components/LandingFooter';
 
-export default function Home() {
-  const router = useRouter();
+export async function generateMetadata({ params }: PageProps<'/[lang]'>): Promise<Metadata> {
+  const { lang } = await params;
+  if (!hasLocale(lang)) notFound();
+  const t = await getDictionary(lang);
+  return {
+    title: t.meta.title,
+    description: t.meta.description,
+    alternates: localeAlternates(lang, '/'),
+  };
+}
+
+export default async function Home({ params }: PageProps<'/[lang]'>) {
+  const { lang } = await params;
+  if (!hasLocale(lang)) notFound();
+  const t = await getDictionary(lang);
 
   return (
     <main
@@ -17,7 +33,7 @@ export default function Home() {
       }}
     >
       <div className="eyebrow fade-up" style={{ marginTop: 16 }}>
-        سوريا على مفترق طرق · دمشق ٢٠٢٤
+        {t.landing.tagline}
       </div>
 
       <div
@@ -40,7 +56,7 @@ export default function Home() {
         >
           <Image
             src="/assets/hidden-lion.webp"
-            alt="الأسد الخفي"
+            alt={t.landing.heroAlt}
             fill
             sizes="180px"
             preload
@@ -66,8 +82,8 @@ export default function Home() {
             whiteSpace: 'nowrap',
           }}
         >
-          <span className="shimmer-text">الأسد</span>{' '}
-          <span style={{ color: 'var(--text)' }}>الخفي</span>
+          <span className="shimmer-text">{t.landing.titlePt1}</span>{' '}
+          <span style={{ color: 'var(--text)' }}>{t.landing.titlePt2}</span>
         </h1>
 
         <div className="hairline-thick fade-up fade-up-2" style={{ width: 96, margin: '14px auto 18px' }} />
@@ -82,7 +98,7 @@ export default function Home() {
             marginBottom: 10,
           }}
         >
-          لعبة ورق سياسيّة استراتيجيّة
+          {t.landing.subtitle}
         </div>
 
         <p
@@ -96,9 +112,9 @@ export default function Home() {
             margin: '18px 0 36px',
           }}
         >
-          هل ستنتصر الثورة وتبني الدولة؟
+          {t.landing.question1}
           <br />
-          أم تعود الدكتاتورية بوجه جديد؟
+          {t.landing.question2}
         </p>
 
         {/* Actions */}
@@ -106,38 +122,38 @@ export default function Home() {
           className="fade-up fade-up-4"
           style={{ display: 'flex', flexDirection: 'column', gap: 12, width: '100%', maxWidth: 'min(420px, 100%)' }}
         >
-          <button
+          <Link
+            href={`/${lang}/local`}
             className="btn btn-primary btn-lg"
-            onClick={() => router.push('/local')}
             style={{ width: '100%' }}
           >
-            ابدأ لعبة محلّية
+            {t.landing.btnLocal}
             <span style={{ fontSize: 12, opacity: 0.75, fontWeight: 500, marginInlineStart: 8 }}>
-              مرّر الجهاز بين اللاعبين
+              {t.landing.btnLocalHint}
             </span>
-          </button>
-          <button
+          </Link>
+          <Link
+            href={`/${lang}/lobby`}
             className="btn"
-            onClick={() => router.push('/lobby')}
             style={{ width: '100%', borderColor: 'var(--border-gold)', color: 'var(--gold-bright)' }}
           >
-            اللعب أونلاين
+            {t.landing.btnOnline}
             <span style={{ fontSize: 12, opacity: 0.7, fontWeight: 500, marginInlineStart: 8 }}>
-              مع أصدقائك عبر الإنترنت
+              {t.landing.btnOnlineHint}
             </span>
-          </button>
+          </Link>
           <div style={{ display: 'flex', gap: 10 }}>
-            <button className="btn btn-ghost" onClick={() => router.push('/rules')} style={{ flex: 1 }}>
-              دليل اللعبة
-            </button>
-            <button className="btn btn-ghost" onClick={() => router.push('/glossary')} style={{ flex: 1 }}>
-              معجم السلطة
-            </button>
+            <Link href={`/${lang}/rules`} className="btn btn-ghost" style={{ flex: 1 }}>
+              {t.landing.btnRules}
+            </Link>
+            <Link href={`/${lang}/glossary`} className="btn btn-ghost" style={{ flex: 1 }}>
+              {t.landing.btnGlossary}
+            </Link>
           </div>
         </div>
 
         <div className="fade-up fade-up-4 chip chip-gold" style={{ marginTop: 28 }}>
-          ٥ — ١٠ لاعبين
+          {t.landing.chipPlayers}
         </div>
       </div>
 
