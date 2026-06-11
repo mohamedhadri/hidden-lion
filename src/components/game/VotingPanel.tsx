@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { BallotCard } from './BallotCard';
+import { useSound } from '@/hooks/useSound';
 
 interface VotingPanelProps {
   candidateName: string;
@@ -15,6 +16,7 @@ interface VotingPanelProps {
  */
 export function VotingPanel({ candidateName, presidentName, hasVoted, onVote }: VotingPanelProps) {
   const [chose, setChose] = useState<'approve' | 'disapprove' | null>(null);
+  const { play } = useSound();
 
   return (
     <div
@@ -72,7 +74,11 @@ export function VotingPanel({ candidateName, presidentName, hasVoted, onVote }: 
           <button
             className="btn btn-primary"
             disabled={!chose}
-            onClick={() => chose && onVote(chose)}
+            onClick={() => {
+              if (!chose) return;
+              play('vote-stamp');
+              onVote(chose);
+            }}
             style={{ marginTop: 8 }}
           >
             ثبّت التصويت

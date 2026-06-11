@@ -1,33 +1,17 @@
-import { useCallback, useEffect, useState } from 'react';
-import { playSound, stopSound, clearSoundCache } from '@/lib/sounds';
-import type { SoundName } from '@/lib/sounds';
+import { useEffect, useSyncExternalStore } from 'react';
+import { playSound, stopSound, isMuted, toggleMute, subscribeMute, initAudioUnlock } from '@/lib/sounds';
 
 /**
- * Hook for playing sound effects in game components.
- * Provides togglable enabled state and play/stop functions.
+ * Hook for playing synthesized sound effects in game components.
+ * Mute state is global and persisted; all returned functions are stable
+ * module references.
  */
 export function useSound() {
-  const [enabled, setEnabled] = useState(true);
-
-  const play = useCallback((name: SoundName, volume?: number) => {
-    if (enabled) {
-      playSound(name, volume);
-    }
-  }, [enabled]);
-
-  const stop = useCallback((name: SoundName) => {
-    stopSound(name);
-  }, []);
-
-  const toggleMute = useCallback(() => {
-    setEnabled(prev => !prev);
-  }, []);
-
   useEffect(() => {
-    return () => {
-      clearSoundCache();
-    };
+    initAudioUnlock();
   }, []);
 
-  return { play, stop, toggleMute, enabled };
+  const muted = useSyncExternalStore(subscribeMute, isMuted, () => false);
+
+  return { play: playSound, stop: stopSound, muted, toggleMute };
 }

@@ -6,6 +6,7 @@ import { PlayerCircle } from './PlayerCircle';
 import { PolicyCard } from './PolicyCard';
 import { AffiliationCard } from './AffiliationCard';
 import { HiddenEye, ChamberIcon, ScrollIcon, TargetIcon } from '@/components/art/Icons';
+import { useSound } from '@/hooks/useSound';
 
 interface ExecutiveActionProps {
   power: ExecutivePower;
@@ -70,6 +71,7 @@ export function ExecutiveAction({
 }: ExecutiveActionProps) {
   const [target, setTarget] = useState<string | null>(null);
   const [peekRevealed, setPeekRevealed] = useState(false);
+  const { play } = useSound();
 
   const meta = META[power];
   const presidentName = players.find((p) => p.id === presidentId)?.name ?? '';
@@ -252,7 +254,10 @@ export function ExecutiveAction({
             if (!target) return;
             if (power === ExecutivePower.INVESTIGATE) onInvestigate?.(target);
             else if (power === ExecutivePower.SPECIAL_ELECTION) onSpecialElection?.(target);
-            else if (power === ExecutivePower.EXECUTION) onExecution?.(target);
+            else if (power === ExecutivePower.EXECUTION) {
+              play('execution-drum');
+              onExecution?.(target);
+            }
           }}
         >
           {target

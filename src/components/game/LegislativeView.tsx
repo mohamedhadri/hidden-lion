@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { CardType } from '@/engine/types';
 import { PolicyCard } from './PolicyCard';
+import { useSound } from '@/hooks/useSound';
 
 interface PresidentViewProps {
   cards: CardType[];
@@ -11,6 +12,7 @@ interface PresidentViewProps {
 
 export function PresidentLegislativeView({ cards, onDiscard }: PresidentViewProps) {
   const [selected, setSelected] = useState<number | null>(null);
+  const { play } = useSound();
 
   return (
     <div
@@ -66,7 +68,11 @@ export function PresidentLegislativeView({ cards, onDiscard }: PresidentViewProp
       <button
         className="btn btn-regime"
         disabled={selected === null}
-        onClick={() => selected !== null && onDiscard(selected)}
+        onClick={() => {
+          if (selected === null) return;
+          play('card-slide');
+          onDiscard(selected);
+        }}
         style={{ marginTop: 14 }}
       >
         {selected !== null ? 'استبعد البطاقة' : 'اختر بطاقة'}
@@ -84,6 +90,7 @@ interface CouncilViewProps {
 
 export function CouncilLegislativeView({ cards, vetoUnlocked, onDiscard, onVeto }: CouncilViewProps) {
   const [selected, setSelected] = useState<number | null>(null);
+  const { play } = useSound();
 
   // onDiscard receives the index of the card to DISCARD;
   // the enacted card is the one NOT selected.
@@ -154,7 +161,11 @@ export function CouncilLegislativeView({ cards, vetoUnlocked, onDiscard, onVeto 
         <button
           className="btn btn-primary"
           disabled={selected === null}
-          onClick={() => selected !== null && onDiscard(selected)}
+          onClick={() => {
+            if (selected === null) return;
+            play('card-slide');
+            onDiscard(selected);
+          }}
         >
           أقرّ القانون
         </button>

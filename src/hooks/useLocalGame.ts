@@ -6,6 +6,7 @@ import {
   CardType,
   Party,
   GamePhase,
+  Role,
 } from '@/engine/types';
 
 /**
@@ -136,6 +137,11 @@ export function useLocalGame() {
     updateState();
   }, [updateState]);
 
+  /** Full role map for the game-over reveal. */
+  const getAllRoles = useCallback((): Record<string, Role> => {
+    return engineRef.current?.getAllRoles() ?? {};
+  }, []);
+
   // Cleanup engine on unmount
   useEffect(() => {
     return () => {
@@ -166,5 +172,6 @@ export function useLocalGame() {
     proposeVeto,
     respondVeto,
     finishNight,
+    getAllRoles,
   };
 }

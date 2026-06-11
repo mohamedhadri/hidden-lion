@@ -1,10 +1,12 @@
 'use client';
 
+import { useEffect } from 'react';
 import Image from 'next/image';
 import { GameOverReason, Role, PublicPlayer } from '@/engine/types';
 import { WIN_REASONS, ROLE_NAMES } from '@/lib/constants';
 import { getRoleImage } from '@/lib/assets';
 import { RevolutionFist, HiddenLion } from '@/components/art/Icons';
+import { useSound } from '@/hooks/useSound';
 
 interface GameOverScreenProps {
   winner: 'revolution' | 'regime';
@@ -24,6 +26,13 @@ export function GameOverScreen({
   onExit,
 }: GameOverScreenProps) {
   const revolutionWon = winner === 'revolution';
+  const { play } = useSound();
+
+  useEffect(() => {
+    play(revolutionWon ? 'revolution-win' : 'regime-win');
+    // play only once when the screen mounts
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <main

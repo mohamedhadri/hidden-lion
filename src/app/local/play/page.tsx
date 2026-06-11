@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { useLocalGame } from '@/hooks/useLocalGame';
@@ -14,6 +14,7 @@ import { PresidentLegislativeView, CouncilLegislativeView, WaitingForLegislative
 import { ExecutiveAction } from '@/components/game/ExecutiveAction';
 import { GameOverScreen } from '@/components/game/GameOverScreen';
 import { PassDeviceScreen } from '@/components/game/PassDeviceScreen';
+import { useSound } from '@/hooks/useSound';
 
 /**
  * Local pass-and-play game page.
@@ -22,8 +23,8 @@ import { PassDeviceScreen } from '@/components/game/PassDeviceScreen';
 export default function LocalPlayPage() {
   const router = useRouter();
   const game = useLocalGame();
-  const [initialized, setInitialized] = useState(false);
-  const [allRolesRevealed, setAllRolesRevealed] = useState<Record<string, import('@/engine/types').Role>>({});
+  const { play, stop } = useSound();
+  const initializedRef = useRef(false);
 
   // Night phase: track which players have seen their identity
   const [nightPlayerIndex, setNightPlayerIndex] = useState(0);
@@ -35,7 +36,7 @@ export default function LocalPlayPage() {
 
   // Initialize game from sessionStorage
   useEffect(() => {
-    if (initialized) return;
+    if (initializedRef.current) return;
     const stored = sessionStorage.getItem('localPlayers');
     if (!stored) {
       router.push('/local');
@@ -43,8 +44,8 @@ export default function LocalPlayPage() {
     }
     const names = JSON.parse(stored) as string[];
     game.startGame(names);
-    setInitialized(true);
-  }, [initialized, router, game]);
+    initializedRef.current = true;
+  }, [router, game]);
 
   // Scroll to top when the phase changes so the new UI is fully visible on mobile.
   useEffect(() => {
@@ -52,6 +53,16 @@ export default function LocalPlayPage() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }, [game.gameState?.phase, game.currentPlayerId, game.showPassScreen]);
+
+  // Night ambience plays only during the night phase.
+  useEffect(() => {
+    if (game.gameState?.phase === GamePhase.NIGHT) {
+      play('night-ambience');
+    } else {
+      stop('night-ambience');
+    }
+    return () => stop('night-ambience');
+  }, [game.gameState?.phase, play, stop]);
 
   // Guard against accidental mid-game reload on mobile (mis-swipe).
   useEffect(() => {
@@ -130,11 +141,20 @@ export default function LocalPlayPage() {
       <GameOverScreen
         winner={gs.winner}
         reason={gs.winReason}
-        allRoles={allRolesRevealed}
+        allRoles={game.getAllRoles()}
         players={gs.players}
         onPlayAgain={() => {
-          sessionStorage.removeItem('localPlayers');
-          router.push('/local');
+          const stored = sessionStorage.getItem('localPlayers');
+          if (!stored) {
+            router.push('/local');
+            return;
+          }
+          // Same players, fresh shuffle of roles, deck, and presidency.
+          game.startGame(JSON.parse(stored) as string[]);
+          setNightPlayerIndex(0);
+          setNightRevealed(false);
+          setVotingPlayerIndex(0);
+          setLocalVotes({});
         }}
         onExit={() => router.push('/')}
       />

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { PlayerPrivateState, Role } from '@/engine/types';
 import { RoleCard } from './RoleCard';
 import { CardBack } from './CardBack';
+import { useSound } from '@/hooks/useSound';
 
 interface NightPhaseProps {
   privateState: PlayerPrivateState | null;
@@ -24,11 +25,18 @@ const ROLE_DESC: Record<Role, string> = {
  */
 export function NightPhase({ privateState, playerName, onContinue }: NightPhaseProps) {
   const [revealed, setRevealed] = useState(false);
+  const { play } = useSound();
 
   if (!privateState) return null;
 
   const { role, allies } = privateState;
   const isLion = role === Role.HIDDEN_LION;
+
+  const reveal = () => {
+    play('card-flip');
+    if (isLion) play('dramatic-reveal');
+    setRevealed(true);
+  };
 
   return (
     <main
@@ -68,7 +76,7 @@ export function NightPhase({ privateState, playerName, onContinue }: NightPhaseP
           <button
             type="button"
             className="fade-up fade-up-2 breathe"
-            onClick={() => setRevealed(true)}
+            onClick={reveal}
             style={{
               cursor: 'pointer',
               padding: 16,
@@ -82,7 +90,7 @@ export function NightPhase({ privateState, playerName, onContinue }: NightPhaseP
           </button>
           <button
             className="btn btn-primary btn-lg fade-up fade-up-3"
-            onClick={() => setRevealed(true)}
+            onClick={reveal}
           >
             اكشف هويّتي
           </button>
