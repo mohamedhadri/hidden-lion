@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { getBallotFace } from '@/lib/assets';
+import { useI18n } from '@/i18n/client';
 
 type Size = 'sm' | 'md' | 'lg';
 
@@ -19,6 +20,7 @@ interface BallotCardProps {
 }
 
 export function BallotCard({ vote, size = 'md', selected = false, onClick, perRow = 2 }: BallotCardProps) {
+  const { t } = useI18n();
   const { w, h } = dims(size);
   const src = getBallotFace(vote);
   const accent = vote === 'approve' ? 'var(--revolution)' : 'var(--regime)';
@@ -29,7 +31,7 @@ export function BallotCard({ vote, size = 'md', selected = false, onClick, perRo
     <div
       onClick={onClick}
       role={onClick ? 'button' : undefined}
-      aria-label={vote === 'approve' ? 'موافق' : 'غير موافق'}
+      aria-label={vote === 'approve' ? t.voting.approve : t.voting.disapprove}
       style={{
         width: fluidWidth,
         aspectRatio,

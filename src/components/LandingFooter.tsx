@@ -86,7 +86,7 @@ export default function LandingFooter() {
           letterSpacing: "0.08em",
           textAlign: "center",
         }}>
-        تطوير{" "}
+        {t.footer.devBy}{" "}
         <a
           href="https://www.linkedin.com/in/eng-mohamed-hadri/"
           target="_blank"

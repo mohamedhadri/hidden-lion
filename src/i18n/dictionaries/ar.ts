@@ -48,6 +48,7 @@ const dictionary = {
     privacy: 'الخصوصية',
     terms: 'شروط الاستخدام',
     contact: 'تواصل للمساعدة',
+    devBy: 'تطوير',
     creditSeparator: 'و',
     developerName: 'محمد حاضري',
     organizationName: 'تجمّع الشباب السوري',

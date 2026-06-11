@@ -47,6 +47,7 @@ const dictionary: Dictionary = {
     privacy: 'Privacy',
     terms: 'Terms of Use',
     contact: 'Contact Us',
+    devBy: 'Developed by',
     creditSeparator: 'and',
     developerName: 'Mohamed Hadri',
     organizationName: 'Syrian Youth Assembly',
