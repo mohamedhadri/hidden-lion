@@ -4,7 +4,7 @@ import path from 'node:path';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
-const source = path.join(root, 'public', 'assets', 'hidden-lion.png');
+const source = path.join(root, 'public', 'assets', 'hidden-lion.webp');
 const appDir = path.join(root, 'src', 'app');
 
 const meta = await sharp(source).metadata();

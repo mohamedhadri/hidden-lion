@@ -78,9 +78,9 @@ export default function LocalSetupPage() {
         </div>
         {dist && (
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10 }}>
-            <FactionBadge count={dist.opposition} label="ثوّار" sub="الثورة" tone="revolution" img="/assets/opposition.png" />
-            <FactionBadge count={dist.loyalists} label="موالون" sub="النظام" tone="regime" img="/assets/loyalist.png" />
-            <FactionBadge count={1} label="الأسد" sub="الخفي" tone="gold" img="/assets/hidden-lion.png" />
+            <FactionBadge count={dist.opposition} label="ثوّار" sub="الثورة" tone="revolution" img="/assets/opposition.webp" />
+            <FactionBadge count={dist.loyalists} label="موالون" sub="النظام" tone="regime" img="/assets/loyalist.webp" />
+            <FactionBadge count={1} label="الأسد" sub="الخفي" tone="gold" img="/assets/hidden-lion.webp" />
           </div>
         )}
       </div>

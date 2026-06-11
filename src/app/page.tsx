@@ -39,11 +39,11 @@ export default function Home() {
           }}
         >
           <Image
-            src="/assets/hidden-lion.png"
+            src="/assets/hidden-lion.webp"
             alt="الأسد الخفي"
             fill
             sizes="180px"
-            priority
+            preload
             style={{ objectFit: 'cover' }}
           />
           <div

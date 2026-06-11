@@ -223,7 +223,7 @@ function PolicyTrack({ type, count, total, playerCount }: PolicyTrackProps) {
                   >
                     {isThawra ? (
                       <Image
-                        src="/assets/card-thawra.png"
+                        src="/assets/card-thawra.webp"
                         alt=""
                         fill
                         sizes="120px"
@@ -243,7 +243,7 @@ function PolicyTrack({ type, count, total, playerCount }: PolicyTrackProps) {
                         }}
                       >
                         <Image
-                          src="/assets/card-nizam.png"
+                          src="/assets/card-nizam.webp"
                           alt=""
                           fill
                           sizes="120px"

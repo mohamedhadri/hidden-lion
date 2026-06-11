@@ -6,9 +6,9 @@ import { Role, Party, CardType } from '@/engine/types';
  */
 
 const ROLE_IMAGES: Record<Role, string> = {
-  [Role.HIDDEN_LION]: '/assets/hidden-lion.png',
-  [Role.LOYALIST]: '/assets/loyalist.png',
-  [Role.OPPOSITION]: '/assets/opposition.png',
+  [Role.HIDDEN_LION]: '/assets/hidden-lion.webp',
+  [Role.LOYALIST]: '/assets/loyalist.webp',
+  [Role.OPPOSITION]: '/assets/opposition.webp',
 };
 
 export function getRoleImage(role: Role): string {
@@ -21,26 +21,26 @@ export function getRoleImageForPlayer(role: Role): string {
 
 export function getPartyEmblem(party: Party): string {
   return party === Party.REVOLUTION
-    ? '/assets/revolution-dove.png'
-    : '/assets/regime-skull.png';
+    ? '/assets/revolution-dove.webp'
+    : '/assets/regime-skull.webp';
 }
 
 export function getCardFace(card: CardType): string {
   return card === CardType.PEOPLES_DEMAND
-    ? '/assets/card-thawra.png'
-    : '/assets/card-nizam.png';
+    ? '/assets/card-thawra.webp'
+    : '/assets/card-nizam.webp';
 }
 
 export function getBallotFace(vote: 'approve' | 'disapprove'): string {
   return vote === 'approve'
-    ? '/assets/ballot-yes.png'
-    : '/assets/ballot-no.png';
+    ? '/assets/ballot-yes.webp'
+    : '/assets/ballot-no.webp';
 }
 
 export function getAffiliationFace(party: Party): string {
   return party === Party.REVOLUTION
-    ? '/assets/affil-thawra.png'
-    : '/assets/affil-nizam.png';
+    ? '/assets/affil-thawra.webp'
+    : '/assets/affil-nizam.webp';
 }
 
 export function getRoleEmoji(role: Role): string {

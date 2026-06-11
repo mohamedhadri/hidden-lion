@@ -87,7 +87,7 @@ export function PlayerCircle({
               position: 'relative',
             }}
           >
-            <Image src="/assets/hidden-lion.png" alt="" fill sizes="80px" style={{ objectFit: 'cover' }} />
+            <Image src="/assets/hidden-lion.webp" alt="" fill sizes="80px" style={{ objectFit: 'cover' }} />
           </div>
           <div
             className="h-display"
