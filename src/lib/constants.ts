@@ -70,6 +70,12 @@ export const POWER_NAMES = {
 /** Timer urgency threshold in seconds */
 export const TIMER_URGENCY_THRESHOLD = 10;
 
+/** Delay before a bot performs a non-vote action (ms) — keeps play readable */
+export const BOT_ACTION_DELAY_MS = 900;
+
+/** Delay before each bot vote (ms) */
+export const BOT_VOTE_DELAY_MS = 250;
+
 /** Standardized animation durations (ms) */
 export const ANIMATION_DURATIONS = {
   cardFlip: 500,

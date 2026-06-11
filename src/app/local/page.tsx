@@ -4,27 +4,44 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { ROLE_DISTRIBUTION } from '@/engine/types';
+import { MIN_PLAYERS, MAX_PLAYERS } from '@/lib/constants';
+import { pickBotNames } from '@/lib/botNames';
+import type { LocalSeat } from '@/hooks/useLocalGame';
 
 const DEFAULT_NAMES = ['إلفا', 'كارلا', 'خليل', 'أحمد', 'إيهاب', 'سلمى', '', '', '', ''];
 
 export default function LocalSetupPage() {
   const router = useRouter();
+  const [totalSeats, setTotalSeats] = useState(5);
   const [names, setNames] = useState<string[]>(DEFAULT_NAMES);
   const [error, setError] = useState('');
-  const count = names.filter((n) => n.trim()).length;
-  const valid = count >= 5 && count <= 10;
+
+  const seatNames = names.slice(0, totalSeats);
+  const humanCount = seatNames.filter((n) => n.trim()).length;
+  const botCount = totalSeats - humanCount;
+  const valid = humanCount >= 1;
 
   const startGame = () => {
-    const trimmed = names.map((n) => n.trim()).filter((n) => n.length > 0);
-    if (trimmed.length < 5) {
-      setError('يجب إدخال أسماء ٥ لاعبين على الأقل');
+    const humans = seatNames.map((n) => n.trim()).filter((n) => n.length > 0);
+    if (humans.length < 1) {
+      setError('يجب إدخال اسم لاعب واحد على الأقل');
       return;
     }
-    if (new Set(trimmed).size !== trimmed.length) {
+    if (new Set(humans).size !== humans.length) {
       setError('لا يمكن تكرار الأسماء');
       return;
     }
-    sessionStorage.setItem('localPlayers', JSON.stringify(trimmed));
+    const botNames = pickBotNames(totalSeats - humans.length, humans);
+    if (botNames.length < totalSeats - humans.length) {
+      setError('أسماء الروبوتات غير كافية — غيّر بعض الأسماء');
+      return;
+    }
+    // Humans keep their entered order; bots fill the remaining seats.
+    const seats: LocalSeat[] = [
+      ...humans.map((name) => ({ name, isBot: false })),
+      ...botNames.map((name) => ({ name, isBot: true })),
+    ];
+    sessionStorage.setItem('localSeats', JSON.stringify(seats));
     router.push('/local/play');
   };
 
@@ -35,7 +52,7 @@ export default function LocalSetupPage() {
     setError('');
   };
 
-  const dist = valid ? ROLE_DISTRIBUTION[count] : null;
+  const dist = ROLE_DISTRIBUTION[totalSeats];
 
   return (
     <main
@@ -57,11 +74,46 @@ export default function LocalSetupPage() {
           إعداد المجلس
         </h1>
         <p style={{ color: 'var(--text-muted)', fontSize: 15, margin: '0 0 4px' }}>
-          أدخل أسماء اللاعبين (٥ إلى ١٠)
+          اختر عدد المقاعد، وأدخل أسماء اللاعبين — المقاعد الفارغة تشغلها روبوتات 🤖
         </p>
       </div>
 
       <div className="hairline" style={{ margin: '24px 0 28px' }} />
+
+      {/* Seat count selector */}
+      <div className="fade-up" style={{ marginBottom: 20 }}>
+        <div className="eyebrow" style={{ fontSize: 10, marginBottom: 10 }}>عدد المقاعد</div>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          {Array.from({ length: MAX_PLAYERS - MIN_PLAYERS + 1 }, (_, i) => MIN_PLAYERS + i).map((n) => {
+            const active = n === totalSeats;
+            return (
+              <button
+                key={n}
+                onClick={() => {
+                  setTotalSeats(n);
+                  setError('');
+                }}
+                style={{
+                  width: 46,
+                  height: 46,
+                  borderRadius: '50%',
+                  border: `1.5px solid ${active ? 'var(--gold-bright)' : 'var(--border-subtle)'}`,
+                  background: active ? 'rgba(212,168,67,0.15)' : 'var(--surface-glass)',
+                  color: active ? 'var(--gold-bright)' : 'var(--text-dim)',
+                  fontFamily: 'var(--font-display)',
+                  fontSize: 18,
+                  fontWeight: 800,
+                  cursor: 'pointer',
+                  boxShadow: active ? '0 0 16px rgba(212,168,67,0.25)' : 'none',
+                  transition: 'all 0.2s',
+                }}
+              >
+                {n}
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
       {/* Role distribution */}
       <div className="surface fade-up fade-up-1" style={{ padding: '20px 22px', marginBottom: 24 }}>
@@ -69,11 +121,16 @@ export default function LocalSetupPage() {
           <div>
             <div className="eyebrow" style={{ fontSize: 10 }}>التوزيع</div>
             <div className="h-display" style={{ fontSize: 24, marginTop: 4 }}>
-              {count} {count === 1 ? 'لاعب' : count === 2 ? 'لاعبَان' : 'لاعبين'}
+              {totalSeats} لاعبين
+              {botCount > 0 && (
+                <span style={{ fontSize: 14, color: 'var(--text-dim)', fontWeight: 500, marginInlineStart: 8 }}>
+                  ({humanCount} بشر + {botCount} 🤖)
+                </span>
+              )}
             </div>
           </div>
           <div className={`chip ${valid ? 'chip-gold' : ''}`}>
-            {valid ? 'جاهز للبدء' : count < 5 ? `أضف ${5 - count} آخرين` : 'أكثر من الحد'}
+            {valid ? 'جاهز للبدء' : 'أدخل اسمًا واحدًا على الأقل'}
           </div>
         </div>
         {dist && (
@@ -87,9 +144,8 @@ export default function LocalSetupPage() {
 
       {/* Player inputs */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(clamp(180px, 44vw, 260px), 1fr))', gap: 10 }}>
-        {names.map((name, i) => {
+        {seatNames.map((name, i) => {
           const active = !!name.trim();
-          const required = i < 5;
           return (
             <div
               key={i}
@@ -127,7 +183,7 @@ export default function LocalSetupPage() {
               <input
                 value={name}
                 onChange={(e) => update(i, e.target.value)}
-                placeholder={required ? `لاعب ${i + 1}` : `لاعب ${i + 1} (اختياري)`}
+                placeholder={`لاعب ${i + 1} — فارغ = روبوت 🤖`}
                 maxLength={20}
                 style={{
                   flex: 1,
@@ -155,7 +211,11 @@ export default function LocalSetupPage() {
         onClick={startGame}
         style={{ width: '100%', marginTop: 32 }}
       >
-        {valid ? `ابدأ اللعبة — ${count} لاعبين` : 'أضف الحد الأدنى من اللاعبين'}
+        {valid
+          ? botCount > 0
+            ? `ابدأ اللعبة — ${humanCount} بشر و ${botCount} روبوت`
+            : `ابدأ اللعبة — ${totalSeats} لاعبين`
+          : 'أدخل اسم لاعب واحد على الأقل'}
       </button>
     </main>
   );

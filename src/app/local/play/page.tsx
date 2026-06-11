@@ -3,8 +3,8 @@
 import { useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { useLocalGame } from '@/hooks/useLocalGame';
-import { GamePhase, CardType } from '@/engine/types';
+import { useLocalGame, LocalSeat } from '@/hooks/useLocalGame';
+import { GamePhase } from '@/engine/types';
 import { PHASE_NAMES } from '@/lib/constants';
 import { GameBoard } from '@/components/game/GameBoard';
 import { PlayerCircle } from '@/components/game/PlayerCircle';
@@ -16,9 +16,20 @@ import { GameOverScreen } from '@/components/game/GameOverScreen';
 import { PassDeviceScreen } from '@/components/game/PassDeviceScreen';
 import { useSound } from '@/hooks/useSound';
 
+/** Read seats from sessionStorage; legacy 'localPlayers' becomes all-human seats. */
+function readStoredSeats(): LocalSeat[] | null {
+  const seats = sessionStorage.getItem('localSeats');
+  if (seats) return JSON.parse(seats) as LocalSeat[];
+  const legacy = sessionStorage.getItem('localPlayers');
+  if (legacy) return (JSON.parse(legacy) as string[]).map((name) => ({ name, isBot: false }));
+  return null;
+}
+
 /**
  * Local pass-and-play game page.
  * Uses the GameEngine directly in the browser — no networking.
+ * Bot seats act automatically via the hook's driver loop; the device is
+ * only ever passed between human players.
  */
 export default function LocalPlayPage() {
   const router = useRouter();
@@ -26,24 +37,19 @@ export default function LocalPlayPage() {
   const { play, stop } = useSound();
   const initializedRef = useRef(false);
 
-  // Night phase: track which players have seen their identity
+  // Night phase: track which HUMAN players have seen their identity
   const [nightPlayerIndex, setNightPlayerIndex] = useState(0);
   const [nightRevealed, setNightRevealed] = useState(false);
-
-  // Voting: track which player is currently voting
-  const [votingPlayerIndex, setVotingPlayerIndex] = useState(0);
-  const [localVotes, setLocalVotes] = useState<Record<string, 'approve' | 'disapprove'>>({});
 
   // Initialize game from sessionStorage
   useEffect(() => {
     if (initializedRef.current) return;
-    const stored = sessionStorage.getItem('localPlayers');
-    if (!stored) {
+    const seats = readStoredSeats();
+    if (!seats) {
       router.push('/local');
       return;
     }
-    const names = JSON.parse(stored) as string[];
-    game.startGame(names);
+    game.startGame(seats);
     initializedRef.current = true;
   }, [router, game]);
 
@@ -80,7 +86,6 @@ export default function LocalPlayPage() {
   const gs = game.gameState;
   if (!gs) return null;
 
-  const alivePlayers = gs.players.filter(p => p.isAlive);
   const president = gs.players.find(p => p.id === gs.presidentId);
   const candidate = gs.players.find(p => p.id === gs.councilCandidateId);
   const isPresident = game.currentPlayerId === gs.presidentId;
@@ -97,9 +102,11 @@ export default function LocalPlayPage() {
     );
   }
 
-  // --- NIGHT PHASE (sequential peek) ---
+  // --- NIGHT PHASE (sequential peek, humans only — bots don't need to look) ---
   if (gs.phase === GamePhase.NIGHT) {
-    const currentNightPlayer = gs.players[nightPlayerIndex];
+    const humanPlayers = gs.players.filter(p => !game.isBot(p.id));
+    const currentNightPlayer = humanPlayers[nightPlayerIndex];
+    if (!currentNightPlayer) return null;
 
     if (!nightRevealed) {
       // Show pass device screen for this player
@@ -120,12 +127,12 @@ export default function LocalPlayPage() {
         privateState={game.privateState}
         playerName={currentNightPlayer.name}
         onContinue={() => {
-          if (nightPlayerIndex < gs.players.length - 1) {
-            // Move to next player
+          if (nightPlayerIndex < humanPlayers.length - 1) {
+            // Move to next human player
             setNightPlayerIndex(nightPlayerIndex + 1);
             setNightRevealed(false);
           } else {
-            // All players have seen their identity — start the game
+            // All humans have seen their identity — start the game
             game.finishNight();
             setNightPlayerIndex(0);
             setNightRevealed(false);
@@ -144,17 +151,15 @@ export default function LocalPlayPage() {
         allRoles={game.getAllRoles()}
         players={gs.players}
         onPlayAgain={() => {
-          const stored = sessionStorage.getItem('localPlayers');
-          if (!stored) {
+          const seats = readStoredSeats();
+          if (!seats) {
             router.push('/local');
             return;
           }
           // Same players, fresh shuffle of roles, deck, and presidency.
-          game.startGame(JSON.parse(stored) as string[]);
+          game.startGame(seats);
           setNightPlayerIndex(0);
           setNightRevealed(false);
-          setVotingPlayerIndex(0);
-          setLocalVotes({});
         }}
         onExit={() => router.push('/')}
       />
@@ -162,9 +167,27 @@ export default function LocalPlayPage() {
   }
 
   // --- ELECTION VOTING (sequential in local mode) ---
+  // The engine is the source of truth for who still has to vote; the page
+  // walks the pending HUMAN voters in seat order while bot votes land
+  // automatically through the driver loop.
   if (gs.phase === GamePhase.ELECTION_VOTING) {
-    const votingPlayer = alivePlayers[votingPlayerIndex];
-    if (!votingPlayer) return null;
+    const pendingHumanIds = game.getPendingVoterIds().filter(id => !game.isBot(id));
+    const votingPlayer = gs.players.find(p => p.id === pendingHumanIds[0]);
+
+    // All humans voted — bots are still casting theirs.
+    if (!votingPlayer) {
+      return (
+        <main className="flex-1 flex flex-col items-center justify-center p-6">
+          <div className="eyebrow">التصويت على الحكومة</div>
+          <div
+            className="h-display pulse-glow"
+            style={{ fontSize: 24, marginTop: 14, color: 'var(--text-muted)' }}
+          >
+            🤖 الروبوتات تصوّت...
+          </div>
+        </main>
+      );
+    }
 
     // Check if this player needs to pass device first
     if (game.currentPlayerId !== votingPlayer.id) {
@@ -174,24 +197,6 @@ export default function LocalPlayPage() {
           onReady={() => game.switchToPlayer(votingPlayer.id)}
         />
       );
-    }
-
-    // Check if already voted
-    if (localVotes[votingPlayer.id]) {
-      // Move to next voter
-      if (votingPlayerIndex < alivePlayers.length - 1) {
-        const nextIndex = votingPlayerIndex + 1;
-        setVotingPlayerIndex(nextIndex);
-        game.requestPassDevice(alivePlayers[nextIndex].id);
-        return null;
-      }
-      // All voted — submit all votes
-      for (const [pid, vote] of Object.entries(localVotes)) {
-        game.castVote(vote);
-      }
-      setLocalVotes({});
-      setVotingPlayerIndex(0);
-      return null;
     }
 
     return (
@@ -205,16 +210,7 @@ export default function LocalPlayPage() {
             presidentName={president?.name || ''}
             hasVoted={false}
             onVote={(vote) => {
-              setLocalVotes(prev => ({ ...prev, [votingPlayer.id]: vote }));
               game.castVote(vote);
-              if (votingPlayerIndex < alivePlayers.length - 1) {
-                const nextIndex = votingPlayerIndex + 1;
-                setVotingPlayerIndex(nextIndex);
-                game.requestPassDevice(alivePlayers[nextIndex].id);
-              } else {
-                setVotingPlayerIndex(0);
-                setLocalVotes({});
-              }
             }}
           />
         </div>
@@ -231,7 +227,10 @@ export default function LocalPlayPage() {
     : gs.phase === GamePhase.VETO ? gs.presidentId
     : game.currentPlayerId;
 
-  if (activePlayerId && game.currentPlayerId !== activePlayerId) {
+  const activeIsBot = !!activePlayerId && game.isBot(activePlayerId);
+
+  // Only pass the device to humans; bot turns play out on the shared board.
+  if (activePlayerId && !activeIsBot && game.currentPlayerId !== activePlayerId) {
     const activePlayer = gs.players.find(p => p.id === activePlayerId);
     return (
       <PassDeviceScreen
@@ -240,6 +239,8 @@ export default function LocalPlayPage() {
       />
     );
   }
+
+  const activeBotName = activeIsBot ? gs.players.find(p => p.id === activePlayerId)?.name : null;
 
   return (
     <main
@@ -276,6 +277,15 @@ export default function LocalPlayPage() {
           </p>
         )}
       </div>
+
+      {/* Bot turn indicator */}
+      {activeBotName && (
+        <div className="text-center my-3 py-3 px-4 rounded-lg bg-white/5">
+          <p className="pulse-glow" style={{ fontSize: 16, color: 'var(--text-muted)', margin: 0 }}>
+            🤖 <span style={{ color: 'var(--gold-bright)' }}>{activeBotName}</span> يفكر...
+          </p>
+        </div>
+      )}
 
       {/* Phase UI */}
       <div className="flex-1 flex flex-col items-center justify-center">

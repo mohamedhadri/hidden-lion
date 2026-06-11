@@ -558,6 +558,24 @@ export class GameEngine {
     return this.state.councilCandidateId;
   }
 
+  /** Alive players who have not voted yet (empty outside ELECTION_VOTING) */
+  getPendingVoterIds(): string[] {
+    if (this.state.phase !== GamePhase.ELECTION_VOTING) return [];
+    return this.state.players
+      .filter(p => p.isAlive && !this.state.votes[p.id])
+      .map(p => p.id);
+  }
+
+  /** Legal investigation targets: alive, not yet investigated, not the president */
+  getInvestigatableTargets(): string[] {
+    if (this.state.phase !== GamePhase.EXECUTIVE_ACTION) return [];
+    if (this.state.currentExecutivePower !== ExecutivePower.INVESTIGATE) return [];
+    const presidentId = this.state.players[this.state.presidentIndex]?.id;
+    return this.state.players
+      .filter(p => p.isAlive && !p.hasBeenInvestigated && p.id !== presidentId)
+      .map(p => p.id);
+  }
+
   /** Get all player roles (for game over reveal) */
   getAllRoles(): Record<string, Role> {
     const roles: Record<string, Role> = {};
