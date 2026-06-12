@@ -44,8 +44,8 @@
     /* Text */
     --text: #f4ecd6;
     --text-dim: rgba(244, 236, 214, 0.7);
-    --text-muted: rgba(244, 236, 214, 0.5);
-    --text-faint: rgba(244, 236, 214, 0.32);
+    --text-muted: rgba(244, 236, 214, 0.6);
+    --text-faint: rgba(244, 236, 214, 0.5);
 
     /* Gold */
     --gold: #d4a843;
@@ -69,6 +69,45 @@
     --font-display: var(--font-reem-kufi), "Tajawal", "Cairo", serif;
     --font-body: var(--font-tajawal), "Cairo", "IBM Plex Sans Arabic", sans-serif;
     --font-script: var(--font-amiri), "Noto Naskh Arabic", serif;
+
+    /* Font sizes */
+    --fs-xs: 11px;
+    --fs-sm: 12px;
+    --fs-base: 14px;
+    --fs-md: 15px;
+    --fs-lg: 17px;
+    --fs-xl: 20px;
+    --fs-2xl: 24px;
+    --fs-prose: 16px;
+
+    /* Letter-spacing (collapses to 0 in RTL — Arabic is a connected script) */
+    --ls-tight: -0.01em;
+    --ls-body: 0.01em;
+    --ls-chip: 0.05em;
+    --ls-wide: 0.12em;
+    --ls-caps: 0.15em;
+    --ls-eyebrow: 0.35em;
+
+    /* Spacing scale (4/8 base) */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --space-7: 28px;
+    --space-8: 32px;
+    --space-10: 40px;
+    --space-12: 48px;
+
+    /* Game-art colors (previously raw hex in components) */
+    --card-frame: #0e1430;
+    --card-paper: #f7efde;
+    --regime-soft: #f3b5af;
+    --board-thawra: #2f6f51;
+    --board-thawra-deep: #1e4a37;
+    --board-nizam: #b13b35;
+    --board-nizam-deep: #791f1f;
 
     /* Radii */
     --r-sm: 8px;
@@ -102,6 +141,16 @@
     --fs-display-lg: 34px;
     --fs-display-md: 28px;
     --circle-canvas: 440px;
+  }
+
+  /* Arabic (RTL) must never be tracked — letter-spacing breaks the connected script */
+  html[dir='rtl'] {
+    --ls-tight: 0;
+    --ls-body: 0;
+    --ls-chip: 0;
+    --ls-wide: 0;
+    --ls-caps: 0;
+    --ls-eyebrow: 0;
   }
 
   @media (max-width: 480px) {
@@ -165,6 +214,11 @@
     position: relative;
     z-index: 1;
   }
+
+  :focus-visible {
+    outline: 2px solid var(--gold-bright);
+    outline-offset: 2px;
+  }
 }
 
 /* =============================================================
@@ -196,8 +250,8 @@
     color: var(--text);
     font-family: var(--font-body);
     font-weight: 700;
-    font-size: 15px;
-    letter-spacing: 0.01em;
+    font-size: var(--fs-md);
+    letter-spacing: var(--ls-body);
     cursor: pointer;
     transition: all 0.22s cubic-bezier(.2,.8,.2,1);
   }
@@ -263,12 +317,31 @@
 
   .btn-lg {
     padding: 18px 36px;
-    font-size: 17px;
+    font-size: var(--fs-lg);
     border-radius: var(--r-lg);
   }
   .btn-sm {
     padding: 10px 18px;
-    font-size: 13px;
+    font-size: var(--fs-base);
+  }
+
+  .btn-outline-gold {
+    border-color: var(--border-gold);
+    color: var(--gold-bright);
+  }
+  .btn-outline-gold:hover:not(:disabled) {
+    border-color: var(--gold);
+  }
+
+  .btn-stacked {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .btn-hint {
+    display: block;
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    opacity: 0.75;
   }
 
   /* Surfaces */
@@ -304,7 +377,7 @@
   .h-display {
     font-family: var(--font-display);
     font-weight: 700;
-    letter-spacing: -0.01em;
+    letter-spacing: var(--ls-tight);
     line-height: 1.1;
   }
   .h-script {
@@ -313,8 +386,8 @@
   }
   .eyebrow {
     font-family: var(--font-body);
-    font-size: 11px;
-    letter-spacing: 0.35em;
+    font-size: var(--fs-xs);
+    letter-spacing: var(--ls-eyebrow);
     color: var(--gold);
     font-weight: 600;
   }
@@ -327,8 +400,8 @@
     padding: 4px 12px;
     border-radius: var(--r-full);
     font-family: var(--font-body);
-    font-size: 12px;
-    letter-spacing: 0.05em;
+    font-size: var(--fs-sm);
+    letter-spacing: var(--ls-chip);
     background: var(--surface-glass);
     border: 1px solid var(--border-subtle);
     color: var(--text-dim);
@@ -344,7 +417,7 @@
     background: rgba(46,204,113,0.08);
   }
   .chip-regime {
-    color: #f3b5af;
+    color: var(--regime-soft);
     border-color: rgba(192,57,43,0.4);
     background: rgba(192,57,43,0.1);
   }
@@ -358,11 +431,10 @@
     border-radius: var(--r-md);
     color: var(--text);
     font-family: var(--font-body);
-    font-size: 15px;
+    font-size: var(--fs-md);
     transition: border-color 0.2s;
   }
   .input:focus {
-    outline: none;
     border-color: var(--gold);
     background: var(--surface-glass-hi);
   }
