@@ -4,19 +4,13 @@ import { locales, defaultLocale, hasLocale } from '@/i18n/config';
 /**
  * Locale routing (Next 16 proxy convention — replaces middleware.ts).
  * Bare paths redirect to /{locale}{path} so old bookmarks keep working.
- * Locale preference: NEXT_LOCALE cookie → Accept-Language → Arabic.
+ * Locale preference: NEXT_LOCALE cookie → Arabic (English only via the
+ * explicit toggle — the site is Arabic-first, no Accept-Language sniffing).
  */
 
 function detectLocale(request: NextRequest): string {
   const cookie = request.cookies.get('NEXT_LOCALE')?.value;
   if (cookie && hasLocale(cookie)) return cookie;
-
-  const header = request.headers.get('accept-language') ?? '';
-  for (const part of header.split(',')) {
-    const tag = part.split(';')[0].trim().toLowerCase();
-    const primary = tag.split('-')[0];
-    if (hasLocale(primary)) return primary;
-  }
   return defaultLocale;
 }
 
