@@ -32,7 +32,7 @@ export default async function TermsPage({ params }: PageProps<'/[lang]/terms'>) 
         <LanguageToggle />
       </div>
 
-      <div className="h-display" style={{ fontSize: 56, fontWeight: 800, marginBottom: 6 }}>
+      <div className="h-display" style={{ fontSize: 'var(--fs-display-xl)', fontWeight: 700, marginBottom: 6 }}>
         {t.terms.heading}
       </div>
       <Arabesque width={420} />

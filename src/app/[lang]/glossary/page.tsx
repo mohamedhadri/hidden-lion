@@ -33,13 +33,13 @@ export default async function GlossaryPage({ params }: PageProps<'/[lang]/glossa
       </div>
 
       <div className="eyebrow">{t.glossary.eyebrow}</div>
-      <div className="h-display" style={{ fontSize: 56, fontWeight: 800, marginTop: 8, marginBottom: 4 }}>
+      <div className="h-display" style={{ fontSize: 'var(--fs-display-xl)', fontWeight: 700, marginTop: 8, marginBottom: 4 }}>
         {t.glossary.heading}
       </div>
       <div
         style={{
           fontFamily: 'var(--font-body)',
-          fontSize: 14,
+          fontSize: 'var(--fs-base)',
           color: 'var(--text-muted)',
           marginBottom: 14,
         }}
@@ -57,14 +57,14 @@ export default async function GlossaryPage({ params }: PageProps<'/[lang]/glossa
             padding: '18px 20px',
             background: 'var(--surface-glass)',
             border: '1px solid var(--border-subtle)',
-            borderRight: '6px solid var(--regime)',
+            borderInlineStart: '6px solid var(--regime)',
             borderRadius: 'var(--r-md)',
           }}
         >
           <div
             className="h-display"
             style={{
-              fontSize: 22,
+              fontSize: 'var(--fs-xl)',
               fontWeight: 700,
               color: 'var(--gold-bright)',
               marginBottom: 6,
@@ -75,7 +75,7 @@ export default async function GlossaryPage({ params }: PageProps<'/[lang]/glossa
           <div
             style={{
               fontFamily: 'var(--font-body)',
-              fontSize: 15,
+              fontSize: 'var(--fs-md)',
               lineHeight: 1.9,
               color: 'var(--text-dim)',
             }}
@@ -88,10 +88,10 @@ export default async function GlossaryPage({ params }: PageProps<'/[lang]/glossa
       <div
         style={{
           marginTop: 40,
-          fontSize: 11,
-          color: 'var(--text-faint)',
+          fontSize: 'var(--fs-xs)',
+          color: 'var(--text-muted)',
           textAlign: 'center',
-          letterSpacing: '0.15em',
+          letterSpacing: 'var(--ls-caps)',
         }}
       >
         {t.glossary.footer}

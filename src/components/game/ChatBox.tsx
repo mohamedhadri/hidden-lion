@@ -96,7 +96,7 @@ export function ChatBox({ messages, onSend, myPlayerId, isAlive }: ChatBoxProps)
               <span className="font-bold text-sm">{t.chat.header}</span>
               <button
                 onClick={() => setIsOpen(false)}
-                className="text-text-light/40 hover:text-text-light text-lg cursor-pointer"
+                className="text-text-light/70 hover:text-text-light text-lg cursor-pointer"
               >
                 ✕
               </button>
@@ -105,7 +105,7 @@ export function ChatBox({ messages, onSend, myPlayerId, isAlive }: ChatBoxProps)
             {/* Messages */}
             <div ref={scrollRef} className="flex-1 overflow-y-auto p-3 space-y-2">
               {messages.length === 0 && (
-                <p className="text-center text-text-light/20 text-sm py-8">
+                <p className="text-center text-text-light/50 text-sm py-8">
                   {t.chat.empty}
                 </p>
               )}
@@ -119,10 +119,10 @@ export function ChatBox({ messages, onSend, myPlayerId, isAlive }: ChatBoxProps)
                     className={`flex flex-col ${isMe ? 'items-start' : 'items-end'}`}
                   >
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] text-text-light/30 mb-0.5">
+                      <span className="text-[10px] text-text-light/60 mb-0.5">
                         {isMe ? t.chat.you : msg.name}
                       </span>
-                      <span className="text-[9px] text-text-light/15 mb-0.5">
+                      <span className="text-[9px] text-text-light/40 mb-0.5">
                         {new Date(msg.timestamp).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })}
                       </span>
                     </div>
@@ -157,7 +157,7 @@ export function ChatBox({ messages, onSend, myPlayerId, isAlive }: ChatBoxProps)
                       dir="rtl"
                     />
                     {input.length > 0 && (
-                      <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] text-text-light/20">
+                      <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] text-text-light/50">
                         {input.length}/200
                       </span>
                     )}
@@ -173,7 +173,7 @@ export function ChatBox({ messages, onSend, myPlayerId, isAlive }: ChatBoxProps)
                   </button>
                 </div>
               ) : (
-                <p className="text-center text-text-light/20 text-xs py-2">
+                <p className="text-center text-text-light/50 text-xs py-2">
                   {t.chat.arrested}
                 </p>
               )}

@@ -154,9 +154,9 @@ function Field({
       <span
         style={{
           fontFamily: 'var(--font-body)',
-          fontSize: 13,
+          fontSize: 'var(--fs-base)',
           color: 'var(--text-dim)',
-          letterSpacing: '0.05em',
+          letterSpacing: 'var(--ls-chip)',
         }}
       >
         {label}

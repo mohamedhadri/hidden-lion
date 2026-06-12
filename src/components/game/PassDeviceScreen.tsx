@@ -49,7 +49,7 @@ export function PassDeviceScreen({ nextPlayerName, onReady }: PassDeviceScreenPr
         className="h-display fade-up fade-up-1"
         style={{
           fontSize: 'var(--fs-display-xl)',
-          fontWeight: 800,
+          fontWeight: 700,
           color: 'var(--gold-bright)',
           textAlign: 'center',
           lineHeight: 1.1,
@@ -68,7 +68,7 @@ export function PassDeviceScreen({ nextPlayerName, onReady }: PassDeviceScreenPr
         className="fade-up fade-up-2"
         style={{
           fontFamily: 'var(--font-body)',
-          fontSize: 13,
+          fontSize: 'var(--fs-base)',
           color: 'var(--text-muted)',
           maxWidth: 'min(420px, 100%)',
           textAlign: 'center',

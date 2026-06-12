@@ -32,7 +32,7 @@ export default async function PrivacyPage({ params }: PageProps<'/[lang]/privacy
         <LanguageToggle />
       </div>
 
-      <div className="h-display" style={{ fontSize: 56, fontWeight: 800, marginBottom: 6 }}>
+      <div className="h-display" style={{ fontSize: 'var(--fs-display-xl)', fontWeight: 700, marginBottom: 6 }}>
         {t.privacy.heading}
       </div>
       <Arabesque width={420} />

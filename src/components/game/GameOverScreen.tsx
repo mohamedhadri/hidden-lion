@@ -53,7 +53,7 @@ export function GameOverScreen({
         className="h-display fade-up fade-up-1"
         style={{
           fontSize: 'clamp(56px, 10vw, 84px)',
-          fontWeight: 800,
+          fontWeight: 700,
           textAlign: 'center',
           lineHeight: 1,
           color: revolutionWon ? 'var(--revolution)' : 'var(--regime)',
@@ -104,7 +104,7 @@ export function GameOverScreen({
             const accent = role === Role.HIDDEN_LION
               ? 'var(--gold-bright)'
               : isRegime
-                ? '#f3b5af'
+                ? 'var(--regime-soft)'
                 : 'var(--revolution)';
 
             return (

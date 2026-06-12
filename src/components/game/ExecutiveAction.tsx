@@ -91,7 +91,7 @@ export function ExecutiveAction({
         <div className="eyebrow">{t.executive.eyebrow}</div>
         <div
           className="h-display"
-          style={{ fontSize: 'var(--fs-display-md)', fontWeight: 800, marginTop: 10 }}
+          style={{ fontSize: 'var(--fs-display-md)', fontWeight: 700, marginTop: 10 }}
         >
           {meta.title}
         </div>
@@ -112,7 +112,7 @@ export function ExecutiveAction({
       <div className="eyebrow">{t.executive.eyebrow}</div>
       <div
         className="h-display"
-        style={{ fontSize: 'var(--fs-display-lg)', fontWeight: 800, marginTop: 8 }}
+        style={{ fontSize: 'var(--fs-display-lg)', fontWeight: 700, marginTop: 8 }}
       >
         {meta.title}
       </div>

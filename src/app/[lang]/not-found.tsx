@@ -8,10 +8,10 @@ export default function NotFound() {
       style={{ minHeight: '100dvh', padding: 'var(--pad-screen)', gap: 16 }}
     >
       <div className="eyebrow">404</div>
-      <h1 className="h-display" style={{ fontSize: 44, fontWeight: 800, margin: 0 }}>
+      <h1 className="h-display" style={{ fontSize: 44, fontWeight: 700, margin: 0 }}>
         الصفحة غير موجودة
       </h1>
-      <p style={{ color: 'var(--text-muted)', fontSize: 15, margin: 0 }}>Page not found</p>
+      <p style={{ color: 'var(--text-muted)', fontSize: 'var(--fs-md)', margin: 0 }}>Page not found</p>
       <Link href="/" className="btn btn-primary" style={{ marginTop: 12 }}>
         الرئيسية · Home
       </Link>

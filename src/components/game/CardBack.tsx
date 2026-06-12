@@ -120,7 +120,7 @@ export function CardBack({ size = 'lg' }: { size?: Size }) {
           fontFamily: 'var(--font-body)',
           fontSize: 10,
           color: 'rgba(212,168,67,0.7)',
-          letterSpacing: '0.4em',
+          letterSpacing: 'var(--ls-eyebrow)',
         }}
       >
         {t.cardBack.top}
@@ -137,7 +137,7 @@ export function CardBack({ size = 'lg' }: { size?: Size }) {
           fontFamily: 'var(--font-body)',
           fontSize: 10,
           color: 'rgba(212,168,67,0.55)',
-          letterSpacing: '0.3em',
+          letterSpacing: 'var(--ls-eyebrow)',
         }}
       >
         {t.cardBack.bottom}

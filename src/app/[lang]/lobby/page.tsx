@@ -59,7 +59,7 @@ export default function LobbyPage() {
         {mode === 'select' && (
           <div className="fade-up">
             <div className="eyebrow">{t.lobby.eyebrow}</div>
-            <h1 className="h-display" style={{ fontSize: 40, fontWeight: 800, margin: '10px 0 24px' }}>
+            <h1 className="h-display" style={{ fontSize: 'var(--fs-display-lg)', fontWeight: 700, margin: '10px 0 24px' }}>
               {t.lobby.heading}
             </h1>
 
@@ -99,7 +99,7 @@ export default function LobbyPage() {
         {mode === 'create' && (
           <div className="fade-up">
             <div className="eyebrow">{t.lobby.createEyebrow}</div>
-            <h1 className="h-display" style={{ fontSize: 40, fontWeight: 800, margin: '10px 0 24px' }}>
+            <h1 className="h-display" style={{ fontSize: 'var(--fs-display-lg)', fontWeight: 700, margin: '10px 0 24px' }}>
               {t.lobby.createHeading}
             </h1>
 
@@ -134,7 +134,7 @@ export default function LobbyPage() {
         {mode === 'join' && (
           <div className="fade-up">
             <div className="eyebrow">{t.lobby.joinEyebrow}</div>
-            <h1 className="h-display" style={{ fontSize: 40, fontWeight: 800, margin: '10px 0 24px' }}>
+            <h1 className="h-display" style={{ fontSize: 'var(--fs-display-lg)', fontWeight: 700, margin: '10px 0 24px' }}>
               {t.lobby.joinHeading}
             </h1>
 

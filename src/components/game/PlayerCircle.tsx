@@ -94,7 +94,7 @@ export function PlayerCircle({
           </div>
           <div
             className="h-display"
-            style={{ fontSize: 13, letterSpacing: '0.22em', color: 'var(--gold-bright)', marginTop: 4 }}
+            style={{ fontSize: 13, letterSpacing: 'var(--ls-caps)', color: 'var(--gold-bright)', marginTop: 4 }}
           >
             {t.playerCircle.centerLabel}
           </div>
@@ -213,9 +213,9 @@ export function PlayerCircle({
                   style={{
                     fontSize: 9,
                     fontFamily: 'var(--font-body)',
-                    letterSpacing: '0.08em',
+                    letterSpacing: 'var(--ls-chip)',
                     marginTop: 3,
-                    color: isPres ? 'var(--gold-bright)' : '#f3b5af',
+                    color: isPres ? 'var(--gold-bright)' : 'var(--regime-soft)',
                   }}
                 >
                   {isPres ? t.playerCircle.presidentBadge : t.playerCircle.councilBadge}
@@ -228,7 +228,7 @@ export function PlayerCircle({
                     fontFamily: 'var(--font-body)',
                     color: 'rgba(255,255,255,0.6)',
                     marginTop: 3,
-                    letterSpacing: '0.05em',
+                    letterSpacing: 'var(--ls-chip)',
                   }}
                 >
                   {t.playerCircle.ineligible}

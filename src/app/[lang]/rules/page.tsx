@@ -41,7 +41,7 @@ export default async function RulesPage({ params }: PageProps<'/[lang]/rules'>) 
         <LanguageToggle />
       </div>
 
-      <div className="h-display" style={{ fontSize: 56, fontWeight: 800, marginBottom: 6 }}>
+      <div className="h-display" style={{ fontSize: 'var(--fs-display-xl)', fontWeight: 700, marginBottom: 6 }}>
         {t.rules.heading}
       </div>
       <Arabesque width={420} />
@@ -51,7 +51,7 @@ export default async function RulesPage({ params }: PageProps<'/[lang]/rules'>) 
           <div
             className="h-display"
             style={{
-              fontSize: 26,
+              fontSize: 'var(--fs-2xl)',
               fontWeight: 700,
               color: 'var(--gold-bright)',
               marginBottom: 10,
@@ -62,7 +62,7 @@ export default async function RulesPage({ params }: PageProps<'/[lang]/rules'>) 
           <div
             style={{
               fontFamily: 'var(--font-body)',
-              fontSize: 16,
+              fontSize: 'var(--fs-prose)',
               lineHeight: 2,
               color: 'var(--text-dim)',
               whiteSpace: 'pre-line',
@@ -75,16 +75,16 @@ export default async function RulesPage({ params }: PageProps<'/[lang]/rules'>) 
 
       {/* Role distribution table */}
       <div style={{ marginTop: 48 }}>
-        <div className="h-display" style={{ fontSize: 22, fontWeight: 700, marginBottom: 12, textAlign: 'center' }}>
+        <div className="h-display" style={{ fontSize: 'var(--fs-xl)', fontWeight: 700, marginBottom: 12, textAlign: 'center' }}>
           {t.rules.distributionTitle}
         </div>
         <div className="surface" style={{ overflow: 'hidden' }}>
-          <table style={{ width: '100%', fontFamily: 'var(--font-body)', fontSize: 14, borderCollapse: 'collapse' }}>
+          <table style={{ width: '100%', fontFamily: 'var(--font-body)', fontSize: 'var(--fs-base)', borderCollapse: 'collapse' }}>
             <thead>
               <tr style={{ background: 'rgba(255,255,255,0.04)' }}>
                 <th style={{ padding: '12px', color: 'var(--text-muted)', fontWeight: 600 }}>{t.rules.tablePlayers}</th>
                 <th style={{ padding: '12px', color: 'var(--revolution)', fontWeight: 600 }}>{t.rules.tableRevolution}</th>
-                <th style={{ padding: '12px', color: '#f3b5af', fontWeight: 600 }}>{t.rules.tableLoyalists}</th>
+                <th style={{ padding: '12px', color: 'var(--regime-soft)', fontWeight: 600 }}>{t.rules.tableLoyalists}</th>
                 <th style={{ padding: '12px', color: 'var(--gold-bright)', fontWeight: 600 }}>{t.rules.tableLion}</th>
               </tr>
             </thead>
@@ -93,7 +93,7 @@ export default async function RulesPage({ params }: PageProps<'/[lang]/rules'>) 
                 <tr key={total} style={{ borderTop: '1px solid var(--border-subtle)' }}>
                   <td style={{ padding: '10px', textAlign: 'center', fontWeight: 700 }}>{total}</td>
                   <td style={{ padding: '10px', textAlign: 'center', color: 'var(--revolution)' }}>{rev}</td>
-                  <td style={{ padding: '10px', textAlign: 'center', color: '#f3b5af' }}>{loy}</td>
+                  <td style={{ padding: '10px', textAlign: 'center', color: 'var(--regime-soft)' }}>{loy}</td>
                   <td style={{ padding: '10px', textAlign: 'center', color: 'var(--gold-bright)' }}>{lion}</td>
                 </tr>
               ))}

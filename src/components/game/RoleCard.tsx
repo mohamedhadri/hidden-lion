@@ -48,7 +48,7 @@ export function RoleCard({ role, size = 'lg' }: RoleCardProps) {
         borderRadius: 20,
         position: 'relative',
         overflow: 'hidden',
-        boxShadow: `0 24px 60px rgba(0,0,0,0.65), 0 0 48px ${meta.accent}33`,
+        boxShadow: `0 24px 60px rgba(0,0,0,0.65), 0 0 48px color-mix(in srgb, ${meta.accent} 20%, transparent)`,
         display: 'flex',
         flexDirection: 'column',
         padding: 20,
@@ -70,7 +70,7 @@ export function RoleCard({ role, size = 'lg' }: RoleCardProps) {
           marginTop: 6,
           fontFamily: 'var(--font-body)',
           fontSize: 10,
-          letterSpacing: '0.35em',
+          letterSpacing: 'var(--ls-eyebrow)',
           color: 'var(--gold)',
         }}
       >
@@ -85,7 +85,7 @@ export function RoleCard({ role, size = 'lg' }: RoleCardProps) {
           borderRadius: '50%',
           overflow: 'hidden',
           border: `2px solid ${meta.accent}`,
-          boxShadow: `0 0 40px ${meta.accent}55, 0 0 80px ${meta.accent}22, inset 0 0 20px rgba(0,0,0,0.4)`,
+          boxShadow: `0 0 40px color-mix(in srgb, ${meta.accent} 33%, transparent), 0 0 80px color-mix(in srgb, ${meta.accent} 13%, transparent), inset 0 0 20px rgba(0,0,0,0.4)`,
           background: '#05070f',
           position: 'relative',
         }}
@@ -99,9 +99,9 @@ export function RoleCard({ role, size = 'lg' }: RoleCardProps) {
           marginTop: 18,
           fontFamily: 'var(--font-display)',
           fontSize: w * 0.11,
-          fontWeight: 800,
+          fontWeight: 700,
           color: 'var(--text)',
-          letterSpacing: '0.01em',
+          letterSpacing: 'var(--ls-body)',
           lineHeight: 1.1,
         }}
       >
@@ -122,7 +122,7 @@ export function RoleCard({ role, size = 'lg' }: RoleCardProps) {
           textAlign: 'center',
           fontFamily: 'var(--font-body)',
           fontSize: 11,
-          letterSpacing: '0.3em',
+          letterSpacing: 'var(--ls-eyebrow)',
           color: meta.accent,
           fontWeight: 600,
         }}

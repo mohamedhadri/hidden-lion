@@ -125,7 +125,7 @@ export function NightPhase({ privateState, playerName, onContinue }: NightPhaseP
                 <div
                   className="eyebrow"
                   style={{
-                    color: isLion ? '#f3b5af' : 'var(--gold)',
+                    color: isLion ? 'var(--regime-soft)' : 'var(--gold)',
                     flexShrink: 0,
                   }}
                 >

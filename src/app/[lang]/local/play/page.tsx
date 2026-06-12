@@ -223,7 +223,7 @@ export default function LocalPlayPage() {
     return (
       <main className="flex-1 flex flex-col items-center justify-center p-6">
         <div className="w-full max-w-md mx-auto">
-          <p className="text-center text-sm text-text-light/40 mb-2">
+          <p className="text-center text-sm text-text-light/70 mb-2">
             {t.play.votingPrefix} <span className="text-gold-accent">{votingPlayer.name}</span>
           </p>
           <VotingPanel
@@ -292,7 +292,7 @@ export default function LocalPlayPage() {
       <div className="text-center my-3 py-2 px-4 rounded-lg bg-white/5">
         <p className="text-sm font-bold text-gold-accent">{t.game.phases[gs.phase]}</p>
         {president && (
-          <p className="text-sm text-text-light/40">
+          <p className="text-sm text-text-light/70">
             {t.play.presidentLabel} <span className="text-gold-accent">👑 {president.name}</span>
             {candidate && <> | {t.play.councilLabel} <span className="text-revolution-accent">⚖️ {candidate.name}</span></>}
           </p>
@@ -370,7 +370,7 @@ export default function LocalPlayPage() {
             className="w-full space-y-6 text-center">
             <div className="text-4xl">🛡️</div>
             <p className="text-xl font-bold text-gold-accent">{t.play.vetoTitle}</p>
-            <p className="text-text-light/40">{t.play.vetoSubtitle}</p>
+            <p className="text-text-light/70">{t.play.vetoSubtitle}</p>
             <div className="flex gap-4 justify-center">
               <button onClick={() => game.respondVeto(true)}
                 className="py-3 px-6 rounded-xl bg-revolution-primary hover:bg-revolution-accent font-bold transition cursor-pointer">

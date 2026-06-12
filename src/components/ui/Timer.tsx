@@ -56,7 +56,7 @@ export function Timer({
 
   return (
     <div className={`flex items-center gap-3 ${className}`}>
-      {label && <span className="text-xs text-text-light/40">{label}</span>}
+      {label && <span className="text-xs text-text-light/70">{label}</span>}
 
       {/* Circular progress */}
       <div className="relative w-10 h-10">

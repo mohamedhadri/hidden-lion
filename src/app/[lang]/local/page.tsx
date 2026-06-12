@@ -78,7 +78,7 @@ export default function LocalSetupPage() {
 
       <div className="fade-up">
         <div className="eyebrow">{t.setup.stage}</div>
-        <h1 className="h-display" style={{ fontSize: 'clamp(28px, 8vw, 44px)', fontWeight: 800, margin: '10px 0 8px' }}>
+        <h1 className="h-display" style={{ fontSize: 'clamp(28px, 8vw, 44px)', fontWeight: 700, margin: '10px 0 8px' }}>
           {t.setup.heading}
         </h1>
         <p style={{ color: 'var(--text-muted)', fontSize: 15, margin: '0 0 4px' }}>
@@ -110,7 +110,7 @@ export default function LocalSetupPage() {
                   color: active ? 'var(--gold-bright)' : 'var(--text-dim)',
                   fontFamily: 'var(--font-display)',
                   fontSize: 18,
-                  fontWeight: 800,
+                  fontWeight: 700,
                   cursor: 'pointer',
                   boxShadow: active ? '0 0 16px rgba(212,168,67,0.25)' : 'none',
                   transition: 'all 0.2s',
@@ -180,7 +180,7 @@ export default function LocalSetupPage() {
                   alignItems: 'center',
                   justifyContent: 'center',
                   fontFamily: 'var(--font-display)',
-                  fontWeight: 800,
+                  fontWeight: 700,
                   fontSize: 15,
                   flexShrink: 0,
                   border: active ? 'none' : '1px solid var(--border-subtle)',
@@ -246,7 +246,7 @@ function FactionBadge({
 }) {
   const toneStyles = {
     revolution: { color: 'var(--revolution)', bg: 'rgba(46,204,113,0.08)', border: 'rgba(46,204,113,0.3)' },
-    regime: { color: '#f3b5af', bg: 'rgba(192,57,43,0.1)', border: 'rgba(192,57,43,0.35)' },
+    regime: { color: 'var(--regime-soft)', bg: 'rgba(192,57,43,0.1)', border: 'rgba(192,57,43,0.35)' },
     gold: { color: 'var(--gold-bright)', bg: 'rgba(212,168,67,0.1)', border: 'rgba(212,168,67,0.4)' },
   }[tone];
 
@@ -271,7 +271,7 @@ function FactionBadge({
         style={{
           fontFamily: 'var(--font-display)',
           fontSize: 26,
-          fontWeight: 800,
+          fontWeight: 700,
           color: toneStyles.color,
           lineHeight: 1,
         }}
@@ -283,8 +283,8 @@ function FactionBadge({
         style={{
           fontFamily: 'var(--font-body)',
           fontSize: 10,
-          color: 'var(--text-faint)',
-          letterSpacing: '0.15em',
+          color: 'var(--text-muted)',
+          letterSpacing: 'var(--ls-caps)',
         }}
       >
         {sub}

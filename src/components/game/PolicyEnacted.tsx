@@ -81,11 +81,11 @@ export function PolicyEnacted({ cardType, greenCount, redCount, onComplete }: Po
             <div className="flex gap-8 justify-center text-lg">
               <div className="text-center">
                 <span className="text-revolution-accent font-bold text-2xl">{greenCount}</span>
-                <p className="text-xs text-text-light/40">شعبي</p>
+                <p className="text-xs text-text-light/70">شعبي</p>
               </div>
               <div className="text-center">
                 <span className="text-regime-accent font-bold text-2xl">{redCount}</span>
-                <p className="text-xs text-text-light/40">قمعي</p>
+                <p className="text-xs text-text-light/70">قمعي</p>
               </div>
             </div>
 

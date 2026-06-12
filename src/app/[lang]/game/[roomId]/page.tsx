@@ -288,12 +288,12 @@ export default function GamePage() {
         <div className="w-full max-w-md mx-auto text-center space-y-6">
           <h1 className="text-3xl font-bold">{t.online.waitingRoom}</h1>
           <div className="bg-white/5 rounded-xl p-6 border border-white/10">
-            <p className="text-sm text-text-light/40 mb-2">{t.online.roomCode}</p>
+            <p className="text-sm text-text-light/70 mb-2">{t.online.roomCode}</p>
             <p className="text-4xl font-mono tracking-[0.4em] text-gold-accent font-bold" dir="ltr">{roomCode}</p>
-            <p className="text-xs text-text-light/30 mt-2">{t.online.roomCodeHint}</p>
+            <p className="text-xs text-text-light/60 mt-2">{t.online.roomCodeHint}</p>
           </div>
           <div className="space-y-2">
-            <p className="text-sm text-text-light/40">{fmt(t.online.playersLabel, { count: players.length })}</p>
+            <p className="text-sm text-text-light/70">{fmt(t.online.playersLabel, { count: players.length })}</p>
             {players.map((p, i) => (
               <motion.div key={p.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.1 }}
@@ -311,7 +311,7 @@ export default function GamePage() {
               {players.length < 5 ? fmt(t.online.needMore, { count: 5 - players.length }) : t.online.startBtn}
             </Button>
           ) : (
-            <p className="text-text-light/40 text-sm">{t.online.waitingForHost}</p>
+            <p className="text-text-light/70 text-sm">{t.online.waitingForHost}</p>
           )}
         </div>
       </main>
@@ -371,7 +371,7 @@ export default function GamePage() {
       <div className="text-center my-4 py-2 px-4 rounded-lg bg-white/5">
         <p className="text-sm font-bold text-gold-accent">{t.game.phases[gameState.phase]}</p>
         {president && (
-          <p className="text-sm text-text-light/40">
+          <p className="text-sm text-text-light/70">
             {t.play.presidentLabel} <span className="text-gold-accent">👑 {president.name}</span>
             {candidate && <> | {t.play.councilLabel} <span className="text-revolution-accent">⚖️ {candidate.name}</span></>}
           </p>
@@ -399,7 +399,7 @@ export default function GamePage() {
               />
             </div>
           ) : (
-            <p className="text-xl text-text-light/40">{fmt(t.online.waitingForNomination, { name: president?.name || '' })}</p>
+            <p className="text-xl text-text-light/70">{fmt(t.online.waitingForNomination, { name: president?.name || '' })}</p>
           )
         )}
 
@@ -469,7 +469,7 @@ export default function GamePage() {
               className="w-full space-y-6 text-center">
               <div className="text-4xl">🛡️</div>
               <p className="text-xl font-bold text-gold-accent">{t.online.vetoTitle}</p>
-              <p className="text-text-light/40">{t.online.vetoSubtitle}</p>
+              <p className="text-text-light/70">{t.online.vetoSubtitle}</p>
               <div className="flex gap-4 justify-center">
                 <Button variant="revolution" onClick={() => sendAction({ type: 'respond-veto', accept: true })}>
                   {t.online.vetoApprove}
@@ -483,7 +483,7 @@ export default function GamePage() {
             <div className="text-center space-y-4">
               <div className="text-4xl">🛡️</div>
               <p className="text-xl text-gold-accent">{t.online.vetoWaitingTitle}</p>
-              <p className="text-text-light/40">{t.online.vetoWaitingSubtitle}</p>
+              <p className="text-text-light/70">{t.online.vetoWaitingSubtitle}</p>
             </div>
           )
         )}
