@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useI18n } from '@/i18n/client';
+import { LanguageToggle } from '@/components/LanguageToggle';
 
 type LobbyMode = 'select' | 'create' | 'join';
 
@@ -45,13 +46,15 @@ export default function LobbyPage() {
       style={{ padding: '32px 20px', width: '100%' }}
     >
       <div style={{ width: '100%', maxWidth: 460 }}>
-        <button
-          className="btn btn-ghost btn-sm"
-          onClick={() => (mode === 'select' ? router.push(href('/')) : setMode('select'))}
-          style={{ marginBottom: 28 }}
-        >
-          {t.common.back}
-        </button>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-7)' }}>
+          <button
+            className="btn btn-ghost btn-sm"
+            onClick={() => (mode === 'select' ? router.push(href('/')) : setMode('select'))}
+          >
+            {t.common.back}
+          </button>
+          <LanguageToggle />
+        </div>
 
         {mode === 'select' && (
           <div className="fade-up">

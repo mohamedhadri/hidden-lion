@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Arabesque } from '@/components/art/Icons';
+import { LanguageToggle } from '@/components/LanguageToggle';
 import { hasLocale } from '@/i18n/config';
 import { getDictionary } from '@/i18n/get-dictionary';
 import { localeAlternates } from '@/i18n/seo';
@@ -24,9 +25,12 @@ export default async function GlossaryPage({ params }: PageProps<'/[lang]/glossa
 
   return (
     <main style={{ maxWidth: 820, margin: '0 auto', padding: '48px 24px', width: '100%' }}>
-      <Link href={`/${lang}`} className="btn btn-ghost btn-sm" style={{ marginBottom: 28 }}>
-        {t.common.back}
-      </Link>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-7)' }}>
+        <Link href={`/${lang}`} className="btn btn-ghost btn-sm">
+          {t.common.back}
+        </Link>
+        <LanguageToggle />
+      </div>
 
       <div className="eyebrow">{t.glossary.eyebrow}</div>
       <div className="h-display" style={{ fontSize: 56, fontWeight: 800, marginTop: 8, marginBottom: 4 }}>

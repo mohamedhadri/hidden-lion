@@ -10,6 +10,7 @@ import type { LocalSeat } from '@/hooks/useLocalGame';
 import { useI18n } from '@/i18n/client';
 import { fmt } from '@/i18n/fmt';
 import { LocalStatsCard } from '@/components/LocalStatsCard';
+import { LanguageToggle } from '@/components/LanguageToggle';
 
 const DEFAULT_NAMES = ['إلفا', 'كارلا', 'خليل', 'أحمد', 'إيهاب', 'سلمى', '', '', '', ''];
 
@@ -68,9 +69,12 @@ export default function LocalSetupPage() {
         width: '100%',
       }}
     >
-      <button className="btn btn-ghost btn-sm" onClick={() => router.push(href('/'))} style={{ marginBottom: 28 }}>
-        {t.common.back}
-      </button>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-7)' }}>
+        <button className="btn btn-ghost btn-sm" onClick={() => router.push(href('/'))}>
+          {t.common.back}
+        </button>
+        <LanguageToggle />
+      </div>
 
       <div className="fade-up">
         <div className="eyebrow">{t.setup.stage}</div>
