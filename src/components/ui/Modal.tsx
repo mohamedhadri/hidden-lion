@@ -60,17 +60,18 @@ export function Modal({ isOpen, onClose, children, size = 'md', className = '' }
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.9, opacity: 0, y: 20 }}
             transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-            className={`relative z-10 bg-bg-darker rounded-2xl border border-white/10
+            className={`relative z-10 rounded-2xl border border-white/10
                        shadow-2xl ${sizeStyles[size]} w-full p-6
                        overflow-y-auto max-h-[90vh] ${className}`}
+            style={{ background: 'var(--bg-1)' }}
           >
             {onClose && (
               <button
                 onClick={onClose}
                 aria-label={t.modal.close}
-                className="absolute top-3 left-3 w-8 h-8 rounded-full
+                className="absolute top-3 start-3 w-11 h-11 rounded-full
                            flex items-center justify-center
-                           text-text-light/40 hover:text-text-light hover:bg-white/10
+                           text-text-light/70 hover:text-text-light hover:bg-white/10
                            transition cursor-pointer"
               >
                 ✕
