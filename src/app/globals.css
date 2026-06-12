@@ -336,6 +336,10 @@
   .btn-stacked {
     flex-direction: column;
     gap: 2px;
+    /* Stacked label + hint reads tall with .btn-lg's 18px block padding —
+       trim it so the CTA stays ~60px, not ~84px. */
+    padding-block: 12px;
+    line-height: 1.2;
   }
   .btn-hint {
     display: block;

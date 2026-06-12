@@ -33,19 +33,18 @@ export default async function Home({ params }: PageProps<'/[lang]'>) {
         minHeight: '100dvh',
       }}
     >
-      <div className="w-full flex flex-col items-center fade-up">
-        <div className="w-full flex justify-end">
-          <LanguageToggle />
-        </div>
-        <div className="eyebrow" style={{ marginTop: 'var(--space-2)' }}>
-          {t.landing.tagline}
-        </div>
+      <div className="w-full flex justify-end fade-up">
+        <LanguageToggle />
       </div>
 
       <div
         className="flex flex-col items-center w-full"
-        style={{ flex: 1, justifyContent: 'center', maxWidth: 520 }}
+        style={{ flex: 1, justifyContent: 'center', maxWidth: 520, paddingBlock: 'var(--space-6)' }}
       >
+        <div className="eyebrow fade-up" style={{ marginBottom: 'var(--space-5)' }}>
+          {t.landing.tagline}
+        </div>
+
         {/* Hero portrait */}
         <div
           className="fade-up fade-up-1 breathe"
@@ -84,10 +83,13 @@ export default async function Home({ params }: PageProps<'/[lang]'>) {
             fontSize: 'clamp(40px, 8.5vw, 68px)',
             fontWeight: 700,
             margin: '0 0 var(--space-2)',
-            textWrap: 'balance',
+            display: 'flex',
+            flexWrap: 'wrap',
+            justifyContent: 'center',
+            gap: '0 0.3em',
           }}
         >
-          <span className="shimmer-text">{t.landing.titlePt1}</span>{' '}
+          <span className="shimmer-text">{t.landing.titlePt1}</span>
           <span style={{ color: 'var(--text)' }}>{t.landing.titlePt2}</span>
         </h1>
 
