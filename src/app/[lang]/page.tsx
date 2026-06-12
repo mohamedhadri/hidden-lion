@@ -6,6 +6,7 @@ import { hasLocale } from '@/i18n/config';
 import { getDictionary } from '@/i18n/get-dictionary';
 import { localeAlternates } from '@/i18n/seo';
 import LandingFooter from '@/components/LandingFooter';
+import { LanguageToggle } from '@/components/LanguageToggle';
 
 export async function generateMetadata({ params }: PageProps<'/[lang]'>): Promise<Metadata> {
   const { lang } = await params;
@@ -32,8 +33,13 @@ export default async function Home({ params }: PageProps<'/[lang]'>) {
         minHeight: '100dvh',
       }}
     >
-      <div className="eyebrow fade-up" style={{ marginTop: 16 }}>
-        {t.landing.tagline}
+      <div className="w-full flex flex-col items-center fade-up">
+        <div className="w-full flex justify-end">
+          <LanguageToggle />
+        </div>
+        <div className="eyebrow" style={{ marginTop: 'var(--space-2)' }}>
+          {t.landing.tagline}
+        </div>
       </div>
 
       <div
@@ -49,7 +55,7 @@ export default async function Home({ params }: PageProps<'/[lang]'>) {
             borderRadius: 28,
             overflow: 'hidden',
             position: 'relative',
-            marginBottom: 28,
+            marginBottom: 'var(--space-6)',
             border: '2px solid rgba(192,57,43,0.5)',
             boxShadow: '0 0 48px rgba(192,57,43,0.3), 0 20px 48px rgba(0,0,0,0.6)',
           }}
@@ -75,27 +81,26 @@ export default async function Home({ params }: PageProps<'/[lang]'>) {
         <h1
           className="h-display fade-up fade-up-2"
           style={{
-            fontSize: 'clamp(52px, 10vw, 92px)',
-            fontWeight: 800,
-            margin: '0 0 6px',
-            letterSpacing: '-0.02em',
-            whiteSpace: 'nowrap',
+            fontSize: 'clamp(40px, 8.5vw, 68px)',
+            fontWeight: 700,
+            margin: '0 0 var(--space-2)',
+            textWrap: 'balance',
           }}
         >
           <span className="shimmer-text">{t.landing.titlePt1}</span>{' '}
           <span style={{ color: 'var(--text)' }}>{t.landing.titlePt2}</span>
         </h1>
 
-        <div className="hairline-thick fade-up fade-up-2" style={{ width: 96, margin: '14px auto 18px' }} />
+        <div className="hairline-thick fade-up fade-up-2" style={{ width: 96, margin: 'var(--space-4) auto' }} />
 
         <div
           className="fade-up fade-up-3"
           style={{
             fontFamily: 'var(--font-body)',
-            fontSize: 15,
+            fontSize: 'var(--fs-md)',
             color: 'var(--text-dim)',
-            letterSpacing: '0.12em',
-            marginBottom: 10,
+            letterSpacing: 'var(--ls-wide)',
+            marginBottom: 'var(--space-2)',
           }}
         >
           {t.landing.subtitle}
@@ -105,11 +110,11 @@ export default async function Home({ params }: PageProps<'/[lang]'>) {
           className="fade-up fade-up-3"
           style={{
             fontFamily: 'var(--font-body)',
-            fontSize: 14,
+            fontSize: 'var(--fs-base)',
             color: 'var(--text-muted)',
             maxWidth: 380,
             lineHeight: 1.75,
-            margin: '18px 0 36px',
+            margin: 'var(--space-2) 0 var(--space-8)',
           }}
         >
           {t.landing.question1}
@@ -124,25 +129,21 @@ export default async function Home({ params }: PageProps<'/[lang]'>) {
         >
           <Link
             href={`/${lang}/local`}
-            className="btn btn-primary btn-lg"
+            className="btn btn-primary btn-lg btn-stacked"
             style={{ width: '100%' }}
           >
             {t.landing.btnLocal}
-            <span style={{ fontSize: 12, opacity: 0.75, fontWeight: 500, marginInlineStart: 8 }}>
-              {t.landing.btnLocalHint}
-            </span>
+            <span className="btn-hint">{t.landing.btnLocalHint}</span>
           </Link>
           <Link
             href={`/${lang}/lobby`}
-            className="btn"
-            style={{ width: '100%', borderColor: 'var(--border-gold)', color: 'var(--gold-bright)' }}
+            className="btn btn-outline-gold btn-lg btn-stacked"
+            style={{ width: '100%' }}
           >
             {t.landing.btnOnline}
-            <span style={{ fontSize: 12, opacity: 0.7, fontWeight: 500, marginInlineStart: 8 }}>
-              {t.landing.btnOnlineHint}
-            </span>
+            <span className="btn-hint">{t.landing.btnOnlineHint}</span>
           </Link>
-          <div style={{ display: 'flex', gap: 10 }}>
+          <div style={{ display: 'flex', gap: 12 }}>
             <Link href={`/${lang}/rules`} className="btn btn-ghost" style={{ flex: 1 }}>
               {t.landing.btnRules}
             </Link>
@@ -152,7 +153,7 @@ export default async function Home({ params }: PageProps<'/[lang]'>) {
           </div>
         </div>
 
-        <div className="fade-up fade-up-4 chip chip-gold" style={{ marginTop: 28 }}>
+        <div className="fade-up fade-up-4 chip chip-gold" style={{ marginTop: 'var(--space-8)' }}>
           {t.landing.chipPlayers}
         </div>
       </div>

@@ -2,14 +2,13 @@
 
 import Link from "next/link";
 import { useI18n } from "@/i18n/client";
-import { LanguageToggle } from "@/components/LanguageToggle";
 
 const linkStyle: React.CSSProperties = {
   color: "var(--text-dim)",
   textDecoration: "none",
   fontFamily: "var(--font-body)",
-  fontSize: 13,
-  letterSpacing: "0.05em",
+  fontSize: "var(--fs-base)",
+  letterSpacing: "var(--ls-chip)",
   transition: "color 0.2s",
 };
 
@@ -70,20 +69,14 @@ export default function LandingFooter() {
           style={linkStyle}>
           {t.footer.contact}
         </Link>
-        <span
-          style={{ color: "var(--text-faint)" }}
-          aria-hidden>
-          ·
-        </span>
-        <LanguageToggle />
       </nav>
 
       <div
         style={{
           fontFamily: "var(--font-body)",
-          fontSize: 12,
+          fontSize: "var(--fs-sm)",
           color: "var(--text-muted)",
-          letterSpacing: "0.08em",
+          letterSpacing: "var(--ls-chip)",
           textAlign: "center",
         }}>
         {t.footer.devBy}{" "}
@@ -109,9 +102,9 @@ export default function LandingFooter() {
       <div
         style={{
           fontFamily: "var(--font-body)",
-          fontSize: 11,
-          color: "var(--text-faint)",
-          letterSpacing: "0.15em",
+          fontSize: "var(--fs-xs)",
+          color: "var(--text-muted)",
+          letterSpacing: "var(--ls-caps)",
         }}>
         {t.footer.basedOn}
       </div>
