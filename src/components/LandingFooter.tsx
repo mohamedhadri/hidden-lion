@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import Link from "next/link";
 import { useI18n } from "@/i18n/client";
@@ -21,7 +21,7 @@ export default function LandingFooter() {
       style={{
         width: "100%",
         maxWidth: 520,
-        marginTop: 32,
+        marginTop: 8,
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
