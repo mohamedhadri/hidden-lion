@@ -31,17 +31,30 @@ export function BallotCard({ vote, size = 'md', selected = false, onClick, perRo
     <div
       onClick={onClick}
       role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      aria-pressed={onClick ? selected : undefined}
+      onKeyDown={
+        onClick
+          ? (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onClick();
+              }
+            }
+          : undefined
+      }
       aria-label={vote === 'approve' ? t.voting.approve : t.voting.disapprove}
       style={{
         width: fluidWidth,
         aspectRatio,
-        background: '#0e1430',
+        background: 'var(--card-frame)',
+        // Concentric radii (14/11/10) and tuned gold alphas are card-art shades — not tokens.
         borderRadius: 14,
         padding: 8,
         position: 'relative',
         border: `1px solid ${selected ? accent : 'rgba(212,168,67,0.35)'}`,
         boxShadow: selected
-          ? `0 0 0 3px ${accent}44, 0 12px 32px ${accent}66, 0 0 40px ${accent}55`
+          ? `0 0 0 3px color-mix(in srgb, ${accent} 27%, transparent), 0 12px 32px color-mix(in srgb, ${accent} 40%, transparent), 0 0 40px color-mix(in srgb, ${accent} 33%, transparent)`
           : '0 14px 32px rgba(0,0,0,0.55)',
         cursor: onClick ? 'pointer' : 'default',
         transition: 'all 0.22s cubic-bezier(.2,.8,.2,1)',
@@ -64,7 +77,7 @@ export function BallotCard({ vote, size = 'md', selected = false, onClick, perRo
           height: '100%',
           borderRadius: 10,
           overflow: 'hidden',
-          background: '#f7efde',
+          background: 'var(--card-paper)',
           position: 'relative',
         }}
       >

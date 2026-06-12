@@ -46,11 +46,11 @@ export function VotingPanel({ candidateName, presidentName, hasVoted, onVote }: 
         }}
       >
         <div>
-          <div style={{ fontSize: 11, color: 'var(--gold)', letterSpacing: '0.15em' }}>{t.voting.president}</div>
+          <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--gold)', letterSpacing: 'var(--ls-caps)' }}>{t.voting.president}</div>
           <div style={{ fontWeight: 700, color: 'var(--gold-bright)', marginTop: 4 }}>{presidentName}</div>
         </div>
         <div>
-          <div style={{ fontSize: 11, color: '#f3b5af', letterSpacing: '0.15em' }}>{t.voting.council}</div>
+          <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--regime-soft)', letterSpacing: 'var(--ls-caps)' }}>{t.voting.council}</div>
           <div style={{ fontWeight: 700, color: 'var(--text)', marginTop: 4 }}>{candidateName}</div>
         </div>
       </div>
@@ -89,7 +89,7 @@ export function VotingPanel({ candidateName, presidentName, hasVoted, onVote }: 
       ) : (
         <div
           className="pulse-glow"
-          style={{ color: 'var(--text-muted)', fontSize: 18, padding: '32px 0' }}
+          style={{ color: 'var(--text-muted)', fontSize: 'var(--fs-lg)', padding: '32px 0' }}
         >
           {t.voting.waiting}
         </div>

@@ -21,16 +21,18 @@ export function LocalStatsCard() {
   const revPct = total > 0 ? Math.round((revolution / total) * 100) : 50;
 
   return (
-    <div className="surface fade-up" style={{ padding: '18px 22px', marginTop: 24 }}>
+    <div className="surface fade-up" style={{ padding: 'var(--pad-card) var(--space-6)', marginTop: 'var(--space-6)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 12 }}>
-        <div className="eyebrow" style={{ fontSize: 10 }}>{t.stats.title}</div>
-        <div style={{ fontFamily: 'var(--font-display)', fontSize: 18, fontWeight: 800, color: 'var(--gold-bright)' }}>
+        <div className="eyebrow">{t.stats.title}</div>
+        <div style={{ fontFamily: 'var(--font-display)', fontSize: 'var(--fs-lg)', fontWeight: 700, color: 'var(--gold-bright)' }}>
           {stats.totalGames}
         </div>
       </div>
 
       {/* Two-tone win split bar */}
       <div
+        role="img"
+        aria-label={`${t.stats.revolutionWins}: ${revolution} — ${t.stats.regimeWins}: ${regime}`}
         style={{
           display: 'flex',
           height: 10,
@@ -48,12 +50,12 @@ export function LocalStatsCard() {
           display: 'flex',
           justifyContent: 'space-between',
           fontFamily: 'var(--font-body)',
-          fontSize: 12,
+          fontSize: 'var(--fs-sm)',
           color: 'var(--text-dim)',
         }}
       >
         <span style={{ color: 'var(--revolution)' }}>{t.stats.revolutionWins}: {revolution}</span>
-        <span style={{ color: '#f3b5af' }}>{t.stats.regimeWins}: {regime}</span>
+        <span style={{ color: 'var(--regime-soft)' }}>{t.stats.regimeWins}: {regime}</span>
       </div>
 
       {stats.history.length > 0 && (
@@ -65,11 +67,11 @@ export function LocalStatsCard() {
                 display: 'flex',
                 justifyContent: 'space-between',
                 fontFamily: 'var(--font-body)',
-                fontSize: 12,
+                fontSize: 'var(--fs-sm)',
                 color: 'var(--text-muted)',
               }}
             >
-              <span style={{ color: g.winner === 'revolution' ? 'var(--revolution)' : '#f3b5af' }}>
+              <span style={{ color: g.winner === 'revolution' ? 'var(--revolution)' : 'var(--regime-soft)' }}>
                 {t.game.winReasons[g.reason]}
               </span>
               {g.lionName && <span>{fmt(t.stats.lionWas, { name: g.lionName })}</span>}

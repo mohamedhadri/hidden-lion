@@ -78,8 +78,8 @@ function PolicyTrack({ type, count, total, playerCount }: PolicyTrackProps) {
   const subtitle = isThawra ? t.board.thawraSubtitle : t.board.nizamSubtitle;
   const accent = isThawra ? 'var(--revolution)' : 'var(--regime)';
   const glow = isThawra ? 'var(--revolution-glow)' : 'var(--regime-glow)';
-  const boardBg = isThawra ? '#2f6f51' : '#b13b35';
-  const boardBgDark = isThawra ? '#1e4a37' : '#791f1f';
+  const boardBg = isThawra ? 'var(--board-thawra)' : 'var(--board-nizam)';
+  const boardBgDark = isThawra ? 'var(--board-thawra-deep)' : 'var(--board-nizam-deep)';
   const legend = !isThawra ? nizamPowerLegend(playerCount, t.board) : [];
 
   return (
@@ -105,7 +105,7 @@ function PolicyTrack({ type, count, total, playerCount }: PolicyTrackProps) {
         }}
       >
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
-          <div className="h-display" style={{ fontSize: 'var(--board-title-fs)', fontWeight: 800, color: 'var(--text)' }}>
+          <div className="h-display" style={{ fontSize: 'var(--board-title-fs)', fontWeight: 700, color: 'var(--text)' }}>
             {title}
           </div>
           <div
@@ -113,7 +113,7 @@ function PolicyTrack({ type, count, total, playerCount }: PolicyTrackProps) {
               fontFamily: 'var(--font-body)',
               fontSize: 'var(--board-subtitle-fs)',
               color: 'var(--text-muted)',
-              letterSpacing: '0.05em',
+              letterSpacing: 'var(--ls-chip)',
             }}
           >
             — {subtitle}
@@ -156,7 +156,7 @@ function PolicyTrack({ type, count, total, playerCount }: PolicyTrackProps) {
           </div>
           <div
             className="desktop-only"
-            style={{ fontFamily: 'var(--font-body)', fontSize: 10, letterSpacing: '0.3em', opacity: 0.75 }}
+            style={{ fontFamily: 'var(--font-body)', fontSize: 10, letterSpacing: 'var(--ls-eyebrow)', opacity: 0.75 }}
           >
             {t.board.assembly}
           </div>
@@ -185,7 +185,7 @@ function PolicyTrack({ type, count, total, playerCount }: PolicyTrackProps) {
             style={{
               position: 'absolute',
               inset: 8,
-              backgroundImage: `radial-gradient(${boardBg}33 1px, transparent 1px)`,
+              backgroundImage: `radial-gradient(color-mix(in srgb, ${boardBg} 20%, transparent) 1px, transparent 1px)`,
               backgroundSize: '10px 10px',
               borderRadius: 4,
               pointerEvents: 'none',
@@ -271,9 +271,9 @@ function PolicyTrack({ type, count, total, playerCount }: PolicyTrackProps) {
                       justifyContent: 'center',
                       fontFamily: 'var(--font-display)',
                       fontSize: 'var(--board-font)',
-                      fontWeight: 800,
+                      fontWeight: 700,
                       color: boardBgDark,
-                      boxShadow: isFinal ? `0 0 0 3px ${accent}55` : 'none',
+                      boxShadow: isFinal ? `0 0 0 3px color-mix(in srgb, ${accent} 33%, transparent)` : 'none',
                       position: 'relative',
                     }}
                   >
@@ -293,7 +293,7 @@ function PolicyTrack({ type, count, total, playerCount }: PolicyTrackProps) {
                           borderRadius: 99,
                           whiteSpace: 'nowrap',
                           border: `1px solid ${boardBgDark}`,
-                          fontWeight: 800,
+                          fontWeight: 700,
                         }}
                       >
                         {isThawra ? t.board.victory : t.board.dictatorship}
@@ -375,7 +375,7 @@ function PolicyTrack({ type, count, total, playerCount }: PolicyTrackProps) {
             fontWeight: 700,
             color: '#fff',
             opacity: 0.88,
-            letterSpacing: '0.06em',
+            letterSpacing: 'var(--ls-chip)',
           }}
         >
           <DoubleChevron />
