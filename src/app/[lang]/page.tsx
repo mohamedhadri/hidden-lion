@@ -32,13 +32,33 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         paddingBottom: "max(var(--pad-screen), env(safe-area-inset-bottom))",
         minHeight: "100dvh",
       }}>
-      <div className="w-full flex justify-end fade-up">
+      {/* Cinematic key-art backdrop — dimmed + center vignette so the hero stays legible */}
+      <div aria-hidden style={{ position: "absolute", inset: 0, zIndex: 0, overflow: "hidden", pointerEvents: "none" }}>
+        <Image
+          src="/assets/hero-key-art.webp"
+          alt=""
+          fill
+          preload
+          sizes="100vw"
+          style={{ objectFit: "cover", objectPosition: "center 42%", opacity: 0.85 }}
+        />
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            background:
+              "radial-gradient(circle at 50% 44%, rgba(10,14,31,0.82) 0%, rgba(10,14,31,0.5) 40%, rgba(10,14,31,0.28) 100%)",
+          }}
+        />
+      </div>
+
+      <div className="w-full flex justify-end fade-up" style={{ position: "relative", zIndex: 1 }}>
         <LanguageToggle />
       </div>
 
       <div
         className="flex flex-col items-center w-full"
-        style={{ flex: 1, justifyContent: "center", maxWidth: 520, paddingBlock: "var(--space-6)" }}>
+        style={{ flex: 1, justifyContent: "center", maxWidth: 520, paddingBlock: "var(--space-6)", position: "relative", zIndex: 1 }}>
         <div
           className="eyebrow fade-up"
           style={{ marginBottom: "var(--space-5)" }}>
@@ -164,7 +184,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         </div>
       </div>
 
-      <LandingFooter />
+      <div style={{ position: "relative", zIndex: 1, width: "100%", display: "flex", justifyContent: "center" }}>
+        <LandingFooter />
+      </div>
     </main>
   );
 }
