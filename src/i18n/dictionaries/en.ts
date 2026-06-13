@@ -425,8 +425,8 @@ const dictionary: Dictionary = {
     intro: "Your privacy isn't a footnote — it's the foundation of the game. Here is what we promise, plainly:",
     sections: [
       {
-        title: 'We collect no data',
-        body: 'This game collects no personal information about you. No accounts, no tracking, no advertising cookies. What you play stays between you and the people at your device.',
+        title: 'No personal data',
+        body: 'No accounts, no names, no cookies, and nothing that identifies you. We use a privacy-friendly analytics tool (Vercel) — cookieless and anonymous — to see how many games are played and which pages are used. It records only aggregate, non-personal numbers (such as visit counts and a general country/device breakdown), never linked to you as an individual. What you play stays between you and the people at your device.',
       },
       {
         title: 'Free today and tomorrow',
